@@ -9,18 +9,19 @@
       --bg: #161310;
       --card: #221d17;
       --border: #4a3b28;
-      --yellow: #f5b942;
-      --yellow-dim: #b58324;
+      --gold: #f5b942;
+      --gold-dim: #b58324;
       --blue: #3b82f6;
       --blue-bg: rgba(59, 130, 246, 0.14);
       --purple: #a855f7;
       --purple-bg: rgba(168, 85, 247, 0.14);
+      --yellow-bg: rgba(245, 185, 66, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
       --text: #f3ede2;
       --muted: #a69985;
       --accent: #3d8b5e;
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.14);
-      --discord: #5865F2;
+      --danger: #b8443d;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -32,110 +33,112 @@
       border: 2px solid var(--border); border-radius: 14px; padding: 22px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.6);
     }
-    .top-credit {
+    .credit-header {
       display: flex; justify-content: center; align-items: center; gap: 8px;
-      margin-bottom: 10px; font-size: 0.85rem; color: var(--muted);
+      font-size: 0.85rem; color: var(--muted);
+      padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 1px solid #332a1f;
     }
-    .top-credit strong { color: var(--text); }
+    .credit-header strong { color: var(--text); }
     .discord-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(88, 101, 242, 0.18); border: 1px solid rgba(88, 101, 242, 0.45);
-      color: #c7d2fe; padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 0.8rem;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(88, 101, 242, 0.16); border: 1px solid rgba(88, 101, 242, 0.45);
+      color: #c7d0ff; padding: 3px 10px; border-radius: 99px; font-weight: 600; font-size: 0.82rem;
     }
-    .discord-pill svg { width: 14px; height: 14px; fill: currentColor; }
-    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--yellow); text-align: center; }
-    .sub { text-align: center; font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+    .discord-icon { width: 15px; height: 15px; fill: #5865F2; flex-shrink: 0; }
+
+    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--gold); text-align: center; }
+    .sub { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
 
     .legend {
-      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 16px; padding: 8px 10px; background: #14110e;
-      border: 1px solid #352b1e; border-radius: 10px; font-size: 0.78rem;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 16px; padding: 8px 10px; border-radius: 10px;
+      background: #120f0c; border: 1px solid #332a1f; font-size: 0.78rem;
     }
     .legend-item {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 8px; border-radius: 999px; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px; font-weight: 600;
     }
-    .leg-yellow { background: rgba(245, 185, 66, 0.14); color: var(--yellow); border: 1px solid rgba(245, 185, 66, 0.4); }
-    .leg-blue { background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
-    .leg-purple { background: var(--purple-bg); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45); }
+    .leg-yellow { background: var(--yellow-bg); color: var(--gold); border: 1px solid var(--gold-dim); }
+    .leg-blue   { background: var(--blue-bg); color: #7db0ff; border: 1px solid var(--blue); }
+    .leg-purple { background: var(--purple-bg); color: #d59fff; border: 1px solid var(--purple); }
 
     .row {
-      background: rgba(0,0,0,0.25); border: 1.5px solid var(--border);
+      background: rgba(0,0,0,0.28); border: 1.5px solid var(--border);
       border-radius: 10px; padding: 12px; margin-bottom: 12px;
       transition: border-color 0.2s, background 0.2s;
     }
-    .row.mode-yellow { border-color: var(--yellow-dim); }
-    .row.mode-blue { border-color: var(--blue); background: rgba(59, 130, 246, 0.06); }
-    .row.mode-purple { border-color: var(--purple); background: rgba(168, 85, 247, 0.06); }
+    .row.mode-yellow { border-color: var(--gold-dim); background: rgba(245, 185, 66, 0.05); }
+    .row.mode-blue   { border-color: var(--blue); background: rgba(59, 130, 246, 0.07); }
+    .row.mode-purple { border-color: var(--purple); background: rgba(168, 85, 247, 0.07); }
 
-    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-    .label-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .label-group { display: flex; align-items: center; gap: 6px; }
     .label { font-weight: 700; font-size: 0.95rem; }
-    .unit-rate { font-size: 0.78rem; color: var(--muted); }
+    .unit-note { font-size: 0.78rem; color: var(--muted); }
     .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .mode-tag {
-      font-size: 0.74rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+
+    .mode-pill {
+      font-size: 0.74rem; font-weight: 700; padding: 2px 7px; border-radius: 99px;
     }
-    .mode-tag.yellow { background: rgba(245, 185, 66, 0.15); color: var(--yellow); }
-    .mode-tag.blue { background: var(--blue-bg); color: #93c5fd; }
-    .mode-tag.purple { background: var(--purple-bg); color: #d8b4fe; }
+    .mode-pill.yellow { background: var(--yellow-bg); color: var(--gold); border: 1px solid var(--gold-dim); }
+    .mode-pill.blue   { background: var(--blue-bg); color: #7db0ff; border: 1px solid var(--blue); }
+    .mode-pill.purple { background: var(--purple-bg); color: #d59fff; border: 1px solid var(--purple); }
+
     .stack-badge {
-      font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45);
+      font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5);
     }
     .fame-badge {
-      font-size: 0.8rem; font-weight: 700; color: var(--yellow);
-      background: rgba(245, 185, 66, 0.12); border: 1px solid rgba(245, 185, 66, 0.35);
-      padding: 2px 8px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: rgba(61, 139, 94, 0.18); color: #6ee7a8; border: 1px solid rgba(61, 139, 94, 0.45);
     }
 
     .controls { display: flex; gap: 12px; align-items: center; }
-    input[type="range"] { flex: 1; accent-color: var(--yellow); cursor: pointer; }
-    .row.mode-blue input[type="range"] { accent-color: var(--blue); }
+    input[type="range"] { flex: 1; cursor: pointer; accent-color: var(--gold); }
+    .row.mode-yellow input[type="range"] { accent-color: var(--gold); }
+    .row.mode-blue input[type="range"]   { accent-color: var(--blue); }
     .row.mode-purple input[type="range"] { accent-color: var(--purple); }
 
     input[type="number"], input[type="text"], select {
-      padding: 7px 9px; border-radius: 6px; border: 1.5px solid var(--yellow-dim);
-      background: #120f0c; color: var(--text); font-size: 0.9rem;
+      padding: 7px 9px; border-radius: 6px; border: 1.5px solid var(--gold-dim);
+      background: #120f0c; color: var(--text); font-size: 0.9rem; transition: border-color 0.2s;
     }
     input[type="number"] { width: 112px; font-weight: 700; text-align: right; }
-    .row.mode-blue input[type="number"] { border-color: var(--blue); color: #bfdbfe; }
-    .row.mode-purple input[type="number"] { border-color: var(--purple); color: #e9d5ff; }
+    .row.mode-yellow input[type="number"] { border-color: var(--gold); color: var(--gold); }
+    .row.mode-blue input[type="number"]   { border-color: var(--blue); color: #93c5fd; }
+    .row.mode-purple input[type="number"] { border-color: var(--purple); color: #e2b8ff; }
 
-    .quick-bar { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
+    .quick-btns { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
     .quick-btn {
-      padding: 4px 9px; font-size: 0.78rem; border-radius: 6px;
-      background: #1b1712; color: var(--muted); border: 1px solid #3d3122;
+      padding: 4px 9px; font-size: 0.78rem; border-radius: 5px;
+      background: #1a1612; border: 1px solid #3a3023; color: var(--muted);
     }
-    .quick-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+    .quick-btn:hover { border-color: var(--gold); color: var(--gold); }
     .quick-btn.yellow-btn {
-      background: rgba(245, 185, 66, 0.12); color: var(--yellow);
-      border-color: rgba(245, 185, 66, 0.45); font-weight: 700;
+      border-color: var(--gold-dim); color: var(--gold); background: rgba(245, 185, 66, 0.1);
     }
+    .quick-btn.yellow-btn:hover { background: var(--gold); color: #161310; }
     .quick-btn.stack-btn {
-      background: var(--blue-bg); color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.5); font-weight: 700;
+      border-color: var(--blue); color: #93c5fd; background: var(--blue-bg); font-weight: 700;
     }
-    .quick-btn.stack-btn:hover { background: rgba(59, 130, 246, 0.25); color: #fff; border-color: var(--blue); }
+    .quick-btn.stack-btn:hover { background: var(--blue); color: #ffffff; }
     .quick-btn.minus-stack-btn {
-      background: var(--danger-bg); color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.5); font-weight: 700;
+      border-color: var(--red); color: #fca5a5; background: var(--red-bg); font-weight: 700;
     }
-    .quick-btn.minus-stack-btn:hover:not(:disabled) {
-      background: rgba(239, 68, 68, 0.25); color: #fff; border-color: var(--danger);
-    }
+    .quick-btn.minus-stack-btn:hover { background: var(--red); color: #ffffff; }
 
     .toggle-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 10px 12px; background: rgba(245, 185, 66, 0.1);
-      border: 1px solid var(--yellow-dim); border-radius: 10px; margin-bottom: 16px;
+      border: 1px solid var(--gold-dim); border-radius: 10px; margin-bottom: 16px;
     }
     .results {
-      background: #120f0c; border: 1px solid var(--yellow); border-radius: 10px; padding: 16px;
+      background: #120f0c; border: 1px solid var(--gold); border-radius: 10px; padding: 16px;
       text-align: center;
     }
     .total-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
-    .total-val { font-size: 2rem; font-weight: 800; color: var(--yellow); margin: 4px 0; }
+    .total-val { font-size: 2rem; font-weight: 800; color: var(--gold); margin: 4px 0; }
     .meta {
       display: flex; justify-content: space-around; font-size: 0.85rem; color: var(--muted);
       margin-top: 10px; border-top: 1px solid #2e261c; padding-top: 10px;
@@ -147,28 +150,26 @@
       background: #2b241c; color: var(--text); border: 1px solid var(--border);
       border-radius: 6px; padding: 7px 11px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
     }
-    button:hover:not(:disabled) { border-color: var(--yellow); color: var(--yellow); }
+    button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
     button:disabled { opacity: 0.35; cursor: not-allowed; }
-    button.primary { background: var(--yellow); color: #161310; border-color: var(--yellow); }
+    button.primary { background: var(--gold); color: #161310; border-color: var(--gold); }
     button.primary:hover { opacity: 0.9; color: #161310; }
-    button.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    button.danger:hover:not(:disabled) { border-color: var(--danger); color: #fff; background: var(--danger-bg); }
+    button.danger:hover { border-color: var(--danger); color: var(--danger); }
     .progress-wrap { margin-top: 10px; background: #262018; height: 10px; border-radius: 99px; overflow: hidden; }
     .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
     .goal-text { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
-
     .editor-panel {
       display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #2e261c; text-align: left;
     }
     .editor-panel.open { display: block; }
     .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .editor-header span { font-size: 0.9rem; font-weight: 700; color: var(--yellow); }
+    .editor-header span { font-size: 0.9rem; font-weight: 700; color: var(--gold); }
     .goal-item {
       display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
       background: #1a1612; padding: 6px; border-radius: 8px; border: 1px solid #332a1f;
     }
     .goal-item input[type="text"] { flex: 1; min-width: 0; border-color: #3a3023; }
-    .goal-item input[type="number"] { width: 105px; border-color: #3a3023; }
+    .goal-item input[type="number"] { width: 105px; border-color: #3a3023; color: var(--text); }
     .icon-btn { padding: 6px 8px; font-size: 0.78rem; line-height: 1; }
     .add-goal-form { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .add-goal-form input[type="text"] { flex: 1; min-width: 160px; }
@@ -176,11 +177,11 @@
 </head>
 <body>
   <div class="container">
-    <div class="top-credit">
+    <div class="credit-header">
       <span>By <strong>mikail</strong></span>
       <span class="discord-pill">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        <svg class="discord-icon" viewBox="0 0 127.14 96.36" aria-hidden="true">
+          <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
         </svg>
         lightuponlight99
       </span>
@@ -190,9 +191,9 @@
     <div class="sub">1 Gold Rock = 2 Gold Nuggets = 15 Gold Tinsel (150 Fame)</div>
 
     <div class="legend">
-      <span class="legend-item leg-yellow">🎚️ Single Max (30 / 60)</span>
-      <span class="legend-item leg-blue">📦 Stack Mode (+Stack)</span>
-      <span class="legend-item leg-purple">⌨️ Custom Typed</span>
+      <span class="legend-item leg-yellow">&#127898; Single Max (30 / 60)</span>
+      <span class="legend-item leg-blue">&#128230; Stack Mode (+Stack)</span>
+      <span class="legend-item leg-purple">&#9000; Custom Typed</span>
     </div>
 
     <!-- Gold Tinsel -->
@@ -200,11 +201,11 @@
       <div class="row-top">
         <div class="label-group">
           <span class="label">Gold Tinsel</span>
-          <span class="unit-rate">(1 = 10 Fame)</span>
+          <span class="unit-note">(1 = 10 Fame)</span>
         </div>
         <div class="badges">
-          <span class="mode-tag yellow" id="tinselModeTag">🎚️ 30 Max</span>
-          <span class="stack-badge" id="tinselStacks" style="display: none;">0 stacks</span>
+          <span class="mode-pill yellow" id="tinselMode">&#127898; 30 Max</span>
+          <span class="stack-badge" id="tinselStacks">0 stacks</span>
           <span class="fame-badge" id="tinselFame">+0 Fame</span>
         </div>
       </div>
@@ -212,13 +213,13 @@
         <input type="range" id="tinselRange" min="0" max="30" value="0" />
         <input type="number" id="tinselNum" min="0" value="0" />
       </div>
-      <div class="quick-bar">
-        <button type="button" class="quick-btn" data-action="single" data-target="tinsel" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-action="single" data-target="tinsel" data-val="10">10</button>
-        <button type="button" class="quick-btn" data-action="single" data-target="tinsel" data-val="15">15</button>
-        <button type="button" class="quick-btn yellow-btn" data-action="single" data-target="tinsel" data-val="30">🎚️ Max (30)</button>
-        <button type="button" class="quick-btn stack-btn" data-action="stack" data-target="tinsel" data-val="30">📦 +1 Stack (30x)</button>
-        <button type="button" class="quick-btn minus-stack-btn" id="tinselMinusBtn" data-action="minus-stack" data-target="tinsel" data-val="30" disabled>📦 -1 Stack</button>
+      <div class="quick-btns">
+        <button type="button" class="quick-btn" data-item="tinsel" data-action="single" data-val="0">0</button>
+        <button type="button" class="quick-btn" data-item="tinsel" data-action="single" data-val="10">10</button>
+        <button type="button" class="quick-btn" data-item="tinsel" data-action="single" data-val="15">15</button>
+        <button type="button" class="quick-btn yellow-btn" data-item="tinsel" data-action="single" data-val="30">&#127898; Max (30)</button>
+        <button type="button" class="quick-btn stack-btn" data-item="tinsel" data-action="add-stack">&#128230; +1 Stack (30x)</button>
+        <button type="button" class="quick-btn minus-stack-btn" data-item="tinsel" data-action="sub-stack">&#128230; -1 Stack</button>
       </div>
     </div>
 
@@ -227,11 +228,11 @@
       <div class="row-top">
         <div class="label-group">
           <span class="label">Gold Nuggets</span>
-          <span class="unit-rate">(1 = 75 Fame)</span>
+          <span class="unit-note">(1 = 75 Fame)</span>
         </div>
         <div class="badges">
-          <span class="mode-tag yellow" id="nuggetModeTag">🎚️ 60 Max</span>
-          <span class="stack-badge" id="nuggetStacks" style="display: none;">0 stacks</span>
+          <span class="mode-pill yellow" id="nuggetMode">&#127898; 60 Max</span>
+          <span class="stack-badge" id="nuggetStacks">0 stacks</span>
           <span class="fame-badge" id="nuggetFame">+0 Fame</span>
         </div>
       </div>
@@ -239,13 +240,13 @@
         <input type="range" id="nuggetRange" min="0" max="60" value="0" />
         <input type="number" id="nuggetNum" min="0" value="0" />
       </div>
-      <div class="quick-bar">
-        <button type="button" class="quick-btn" data-action="single" data-target="nugget" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-action="single" data-target="nugget" data-val="15">15</button>
-        <button type="button" class="quick-btn" data-action="single" data-target="nugget" data-val="30">30</button>
-        <button type="button" class="quick-btn yellow-btn" data-action="single" data-target="nugget" data-val="60">🎚️ Max (60)</button>
-        <button type="button" class="quick-btn stack-btn" data-action="stack" data-target="nugget" data-val="60">📦 +1 Stack (60x)</button>
-        <button type="button" class="quick-btn minus-stack-btn" id="nuggetMinusBtn" data-action="minus-stack" data-target="nugget" data-val="60" disabled>📦 -1 Stack</button>
+      <div class="quick-btns">
+        <button type="button" class="quick-btn" data-item="nugget" data-action="single" data-val="0">0</button>
+        <button type="button" class="quick-btn" data-item="nugget" data-action="single" data-val="15">15</button>
+        <button type="button" class="quick-btn" data-item="nugget" data-action="single" data-val="30">30</button>
+        <button type="button" class="quick-btn yellow-btn" data-item="nugget" data-action="single" data-val="60">&#127898; Max (60)</button>
+        <button type="button" class="quick-btn stack-btn" data-item="nugget" data-action="add-stack">&#128230; +1 Stack (60x)</button>
+        <button type="button" class="quick-btn minus-stack-btn" data-item="nugget" data-action="sub-stack">&#128230; -1 Stack</button>
       </div>
     </div>
 
@@ -254,11 +255,11 @@
       <div class="row-top">
         <div class="label-group">
           <span class="label">Gold Rocks</span>
-          <span class="unit-rate">(1 = 150 Fame)</span>
+          <span class="unit-note">(1 = 150 Fame)</span>
         </div>
         <div class="badges">
-          <span class="mode-tag yellow" id="rockModeTag">🎚️ 60 Max</span>
-          <span class="stack-badge" id="rockStacks" style="display: none;">0 stacks</span>
+          <span class="mode-pill yellow" id="rockMode">&#127898; 60 Max</span>
+          <span class="stack-badge" id="rockStacks">0 stacks</span>
           <span class="fame-badge" id="rockFame">+0 Fame</span>
         </div>
       </div>
@@ -266,37 +267,37 @@
         <input type="range" id="rockRange" min="0" max="60" value="0" />
         <input type="number" id="rockNum" min="0" value="0" />
       </div>
-      <div class="quick-bar">
-        <button type="button" class="quick-btn" data-action="single" data-target="rock" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-action="single" data-target="rock" data-val="15">15</button>
-        <button type="button" class="quick-btn" data-action="single" data-target="rock" data-val="30">30</button>
-        <button type="button" class="quick-btn yellow-btn" data-action="single" data-target="rock" data-val="60">🎚️ Max (60)</button>
-        <button type="button" class="quick-btn stack-btn" data-action="stack" data-target="rock" data-val="60">📦 +1 Stack (60x)</button>
-        <button type="button" class="quick-btn minus-stack-btn" id="rockMinusBtn" data-action="minus-stack" data-target="rock" data-val="60" disabled>📦 -1 Stack</button>
+      <div class="quick-btns">
+        <button type="button" class="quick-btn" data-item="rock" data-action="single" data-val="0">0</button>
+        <button type="button" class="quick-btn" data-item="rock" data-action="single" data-val="15">15</button>
+        <button type="button" class="quick-btn" data-item="rock" data-action="single" data-val="30">30</button>
+        <button type="button" class="quick-btn yellow-btn" data-item="rock" data-action="single" data-val="60">&#127898; Max (60)</button>
+        <button type="button" class="quick-btn stack-btn" data-item="rock" data-action="add-stack">&#128230; +1 Stack (60x)</button>
+        <button type="button" class="quick-btn minus-stack-btn" data-item="rock" data-action="sub-stack">&#128230; -1 Stack</button>
       </div>
     </div>
 
-    <!-- Extra Fame -->
+    <!-- Current Fame -->
     <div class="row mode-purple" id="extraRow">
       <div class="row-top">
         <div class="label-group">
           <span class="label">Your Current Fame</span>
-          <span class="unit-rate">(Raw Fame)</span>
+          <span class="unit-note">(Raw Fame)</span>
         </div>
         <div class="badges">
-          <span class="mode-tag purple">⌨️ Custom Typed</span>
-          <span class="fame-badge" id="extraFameBadge">+0 Fame</span>
+          <span class="mode-pill purple">&#9000; Custom Typed</span>
+          <span class="fame-badge" id="extraFame">+0 Fame</span>
         </div>
       </div>
       <div class="controls">
-        <input type="number" id="extraNum" min="0" value="0" style="width: 100%;" placeholder="Type your existing or bonus Fame..." />
+        <input type="number" id="extraNum" min="0" value="0" style="width: 100%;" placeholder="Type your current Fame..." />
       </div>
     </div>
 
     <div class="toggle-row">
       <label for="firstWin" style="font-weight: 600; cursor: pointer;">Apply 2x First-Win Election Bonus</label>
       <div style="display: flex; align-items: center; gap: 10px;">
-        <input type="checkbox" id="firstWin" style="width: 18px; height: 18px; accent-color: var(--yellow); cursor: pointer;" />
+        <input type="checkbox" id="firstWin" style="width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer;" />
         <button type="button" id="resetLootBtn" class="danger">Reset Loot</button>
       </div>
     </div>
@@ -333,28 +334,20 @@
 
   <script>
     const DEFAULT_GOALS = [
-      { id: 'g1', name: 'Street: Ranger -> Director', target: 300000 },
-      { id: 'g2', name: 'District 1: Board Member', target: 300000 },
-      { id: 'g3', name: 'District 2: Constable', target: 300000 },
-      { id: 'g4', name: 'District 3: Councillor', target: 800000 },
-      { id: 'g5', name: 'District 4: Governor (Cyber Dinos)', target: 1500000 }
+      { id: 'g1', name: 'Street: Ranger (1)', target: 20000 },
+      { id: 'g2', name: 'Street: Chief Ranger (2)', target: 30000 },
+      { id: 'g3', name: 'Street: Speaker (3)', target: 40000 },
+      { id: 'g4', name: 'Street Director (5) / Supreme Guns', target: 75000 },
+      { id: 'g5', name: 'District: 1 & 2 - Board / Constable', target: 300000 },
+      { id: 'g6', name: 'District: - Councillor (3)', target: 800000 },
+      { id: 'g7', name: 'District 4 - Governor / Cyber Dinos', target: 1500000 }
     ];
 
-    const ITEM_CONFIG = {
-      tinsel: { stackSize: 30, rate: 10 },
-      nugget: { stackSize: 60, rate: 75 },
-      rock: { stackSize: 60, rate: 150 }
-    };
-
-    const itemModes = {
-      tinsel: 'yellow',
-      nugget: 'yellow',
-      rock: 'yellow'
-    };
+    const STORAGE_KEY = 'dinoStormGoals_v2';
 
     function loadGoals() {
       try {
-        const saved = JSON.parse(localStorage.getItem('dinoStormGoals'));
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (Array.isArray(saved) && saved.length > 0) return saved;
       } catch (e) {}
       return DEFAULT_GOALS.map(g => ({ ...g }));
@@ -365,50 +358,8 @@
 
     function saveGoals() {
       try {
-        localStorage.setItem('dinoStormGoals', JSON.stringify(goals));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
       } catch (e) {}
-    }
-
-    function setItemMode(key, mode) {
-      itemModes[key] = mode;
-      const row = document.getElementById(key + 'Row');
-      const tag = document.getElementById(key + 'ModeTag');
-      const range = document.getElementById(key + 'Range');
-      const num = document.getElementById(key + 'Num');
-      const stackSize = ITEM_CONFIG[key].stackSize;
-      const val = Math.max(0, Number(num.value) || 0);
-
-      row.classList.remove('mode-yellow', 'mode-blue', 'mode-purple');
-      tag.classList.remove('yellow', 'blue', 'purple');
-
-      if (mode === 'yellow') {
-        row.classList.add('mode-yellow');
-        tag.classList.add('yellow');
-        tag.textContent = '🎚️ ' + stackSize + ' Max';
-        range.max = stackSize;
-        range.value = Math.min(val, stackSize);
-      } else if (mode === 'blue') {
-        row.classList.add('mode-blue');
-        tag.classList.add('blue');
-        tag.textContent = '📦 Stack Mode';
-        range.max = stackSize;
-        range.value = stackSize;
-      } else if (mode === 'purple') {
-        row.classList.add('mode-purple');
-        tag.classList.add('purple');
-        tag.textContent = '⌨️ Custom Typed';
-        range.max = Math.max(stackSize, val);
-        range.value = val;
-      }
-    }
-
-    function formatStacks(count, stackSize) {
-      if (count <= 0) return '';
-      const full = Math.floor(count / stackSize);
-      const rem = count % stackSize;
-      if (full === 0) return rem + ' / ' + stackSize + ' stack';
-      const label = full === 1 ? '1 stack' : full.toLocaleString() + ' stacks';
-      return rem > 0 ? label + ' + ' + rem : label;
     }
 
     function renderGoals() {
@@ -542,21 +493,50 @@
       calc();
     });
 
-    document.getElementById('resetLootBtn').addEventListener('click', () => {
-      ['tinsel', 'nugget', 'rock'].forEach(key => {
-        document.getElementById(key + 'Num').value = 0;
-        setItemMode(key, 'yellow');
-      });
-      document.getElementById('extraNum').value = 0;
-      document.getElementById('firstWin').checked = false;
-      calc();
-    });
+    const items = {
+      tinsel: { row: 'tinselRow', range: 'tinselRange', num: 'tinselNum', modeEl: 'tinselMode', stackEl: 'tinselStacks', fameEl: 'tinselFame', stackSize: 30, rate: 10 },
+      nugget: { row: 'nuggetRow', range: 'nuggetRange', num: 'nuggetNum', modeEl: 'nuggetMode', stackEl: 'nuggetStacks', fameEl: 'nuggetFame', stackSize: 60, rate: 75 },
+      rock:   { row: 'rockRow',   range: 'rockRange',   num: 'rockNum',   modeEl: 'rockMode',   stackEl: 'rockStacks',   fameEl: 'rockFame',   stackSize: 60, rate: 150 }
+    };
 
-    Object.keys(ITEM_CONFIG).forEach(key => {
-      const r = document.getElementById(key + 'Range');
-      const n = document.getElementById(key + 'Num');
+    function setItemMode(key, mode) {
+      const cfg = items[key];
+      const row = document.getElementById(cfg.row);
+      const pill = document.getElementById(cfg.modeEl);
+      row.classList.remove('mode-yellow', 'mode-blue', 'mode-purple');
+      pill.classList.remove('yellow', 'blue', 'purple');
+
+      if (mode === 'yellow') {
+        row.classList.add('mode-yellow');
+        pill.classList.add('yellow');
+        pill.innerHTML = '&#127898; ' + cfg.stackSize + ' Max';
+      } else if (mode === 'blue') {
+        row.classList.add('mode-blue');
+        pill.classList.add('blue');
+        pill.innerHTML = '&#128230; Stack Mode';
+      } else {
+        row.classList.add('mode-purple');
+        pill.classList.add('purple');
+        pill.innerHTML = '&#9000; Custom Typed';
+      }
+    }
+
+    function formatStacks(count, stackSize) {
+      if (count <= 0) return '0 stacks';
+      const full = Math.floor(count / stackSize);
+      const rem = count % stackSize;
+      if (full === 0) return rem + ' / ' + stackSize + ' stack';
+      const label = full === 1 ? '1 stack' : full + ' stacks';
+      return rem === 0 ? label : label + ' + ' + rem;
+    }
+
+    Object.keys(items).forEach(key => {
+      const cfg = items[key];
+      const r = document.getElementById(cfg.range);
+      const n = document.getElementById(cfg.num);
 
       r.addEventListener('input', () => {
+        r.max = cfg.stackSize;
         n.value = r.value;
         setItemMode(key, 'yellow');
         calc();
@@ -564,34 +544,65 @@
 
       n.addEventListener('input', () => {
         const val = Math.max(0, Number(n.value) || 0);
-        setItemMode(key, 'purple');
-        r.max = Math.max(ITEM_CONFIG[key].stackSize, val);
+        r.max = Math.max(cfg.stackSize, val);
         r.value = val;
+        setItemMode(key, 'purple');
         calc();
       });
     });
 
     document.querySelectorAll('.quick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.target;
-        const action = btn.dataset.action;
-        const val = Number(btn.dataset.val);
-        const n = document.getElementById(key + 'Num');
-        const current = Math.max(0, Number(n.value) || 0);
+        const key = btn.getAttribute('data-item');
+        const action = btn.getAttribute('data-action');
+        const cfg = items[key];
+        const r = document.getElementById(cfg.range);
+        const n = document.getElementById(cfg.num);
 
         if (action === 'single') {
+          const val = Number(btn.getAttribute('data-val'));
+          r.max = cfg.stackSize;
+          r.value = val;
           n.value = val;
           setItemMode(key, 'yellow');
-        } else if (action === 'stack') {
-          n.value = current + val;
+        } else if (action === 'add-stack') {
+          const current = Math.max(0, Number(n.value) || 0);
+          const next = current + cfg.stackSize;
+          n.value = next;
+          r.max = Math.max(cfg.stackSize, next);
+          r.value = next;
           setItemMode(key, 'blue');
-        } else if (action === 'minus-stack') {
-          const nextVal = Math.max(0, current - val);
-          n.value = nextVal;
-          setItemMode(key, nextVal === 0 ? 'yellow' : 'blue');
+        } else if (action === 'sub-stack') {
+          const current = Math.max(0, Number(n.value) || 0);
+          const next = Math.max(0, current - cfg.stackSize);
+          n.value = next;
+          if (next <= cfg.stackSize) {
+            r.max = cfg.stackSize;
+            r.value = next;
+            setItemMode(key, 'yellow');
+          } else {
+            r.max = next;
+            r.value = next;
+            setItemMode(key, 'blue');
+          }
         }
         calc();
       });
+    });
+
+    document.getElementById('resetLootBtn').addEventListener('click', () => {
+      Object.keys(items).forEach(key => {
+        const cfg = items[key];
+        const r = document.getElementById(cfg.range);
+        const n = document.getElementById(cfg.num);
+        r.max = cfg.stackSize;
+        r.value = 0;
+        n.value = 0;
+        setItemMode(key, 'yellow');
+      });
+      document.getElementById('extraNum').value = 0;
+      document.getElementById('firstWin').checked = false;
+      calc();
     });
 
     document.getElementById('extraNum').addEventListener('input', calc);
@@ -605,26 +616,14 @@
       const rocks = Math.max(0, Number(document.getElementById('rockNum').value) || 0);
       const extra = Math.max(0, Number(document.getElementById('extraNum').value) || 0);
 
+      document.getElementById('tinselStacks').textContent = formatStacks(tinsel, 30);
+      document.getElementById('nuggetStacks').textContent = formatStacks(nuggets, 60);
+      document.getElementById('rockStacks').textContent = formatStacks(rocks, 60);
+
       document.getElementById('tinselFame').textContent = '+' + (tinsel * 10 * mult).toLocaleString() + ' Fame';
       document.getElementById('nuggetFame').textContent = '+' + (nuggets * 75 * mult).toLocaleString() + ' Fame';
       document.getElementById('rockFame').textContent = '+' + (rocks * 150 * mult).toLocaleString() + ' Fame';
-      document.getElementById('extraFameBadge').textContent = '+' + (extra * mult).toLocaleString() + ' Fame';
-
-      document.getElementById('tinselMinusBtn').disabled = tinsel === 0;
-      document.getElementById('nuggetMinusBtn').disabled = nuggets === 0;
-      document.getElementById('rockMinusBtn').disabled = rocks === 0;
-
-      const counts = { tinsel: tinsel, nugget: nuggets, rock: rocks };
-      Object.keys(ITEM_CONFIG).forEach(key => {
-        const badge = document.getElementById(key + 'Stacks');
-        const text = formatStacks(counts[key], ITEM_CONFIG[key].stackSize);
-        if (text) {
-          badge.style.display = 'inline-block';
-          badge.textContent = text;
-        } else {
-          badge.style.display = 'none';
-        }
-      });
+      document.getElementById('extraFame').textContent = '+' + (extra * mult).toLocaleString() + ' Fame';
 
       const raw = (tinsel * 10) + (nuggets * 75) + (rocks * 150) + extra;
       const effective = raw * mult;
