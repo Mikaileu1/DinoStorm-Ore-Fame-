@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Storm Fame Calculator & Market</title>
+  <style>
+    :root {
+      --bg: #161310;
+      --card: #221d17;
+      --border: #4a3b28;
+      --gold: #f5b942;
+      --gold-dim: #b58324;
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --text: #f3ede2;
+      --muted: #a69985;
+      --accent: #3d8b5e;
+      --danger: #b8443d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+      display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%; max-width: 1120px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 12px 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .credit-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .credit-badge svg { width: 17px; height: 17px; fill: #5865F2; flex-shrink: 0; }
+    .credit-badge strong { color: var(--text); font-weight: 700; }
+    .discord-tag {
+      background: rgba(88, 101, 242, 0.16); color: #8ea1e1;
+      border: 1px solid rgba(88, 101, 242, 0.4);
+      padding: 2px 9px; border-radius: 99px; font-weight: 600; font-size: 0.8rem;
+    }
+    .popout-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, #2d251b, #1d1812);
+      color: var(--gold); border: 1px solid var(--gold-dim);
+      padding: 7px 13px; border-radius: 8px; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .popout-btn:hover { background: var(--gold); color: #161310; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--gold); text-align: center; }
+    h2 { margin: 0 0 12px; font-size: 1.08rem; color: var(--gold); display: flex; align-items: center; justify-content: space-between; }
+    .sub { text-align: center; font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+
+    /* Mode Legend */
+    .legend {
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 14px; font-size: 0.76rem;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 99px; font-weight: 600; border: 1px solid;
+    }
+    .pill.yellow { color: var(--gold); background: rgba(245, 185, 66, 0.12); border-color: var(--gold-dim); }
+    .pill.blue { color: #7bb0ff; background: var(--blue-bg); border-color: var(--blue); }
+    .pill.purple { color: #d8a6ff; background: rgba(168, 85, 247, 0.14); border-color: var(--purple); }
+
+    /* Ore Rows */
+    .row {
+      background: rgba(0,0,0,0.25); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 11px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .row.mode-yellow { border-color: var(--gold-dim); }
+    .row.mode-blue { border-color: var(--blue); background: rgba(59, 130, 246, 0.06); }
+    .row.mode-purple { border-color: var(--purple); background: rgba(168, 85, 247, 0.06); }
+
+    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+    .label { font-weight: 600; font-size: 0.95rem; }
+    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .rate { font-size: 0.78rem; color: var(--muted); }
+    .fame-earned {
+      font-size: 0.8rem; font-weight: 700; color: #5ce696;
+      background: rgba(61, 139, 94, 0.22); border: 1px solid rgba(92, 230, 150, 0.35);
+      padding: 2px 8px; border-radius: 99px;
+    }
+    .stack-badge {
+      font-size: 0.78rem; font-weight: 700; color: var(--gold);
+      background: rgba(245, 185, 66, 0.14); border: 1px solid var(--gold-dim);
+      padding: 2px 8px; border-radius: 99px; transition: all 0.2s;
+    }
+    .row.mode-blue .stack-badge { color: #7bb0ff; background: var(--blue-bg); border-color: var(--blue); }
+    .row.mode-purple .stack-badge { color: #d8a6ff; background: var(--purple-bg); border-color: var(--purple); }
+
+    .controls { display: flex; gap: 12px; align-items: center; }
+    input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+    .row.mode-blue input[type="range"] { accent-color: var(--blue); }
+    .row.mode-purple input[type="range"] { accent-color: var(--purple); }
+
+    input[type="number"], input[type="text"], select {
+      padding: 7px 9px; border-radius: 6px; border: 1px solid var(--gold-dim);
+      background: #120f0c; color: var(--text); font-size: 0.9rem;
+    }
+    input[type="number"] { width: 108px; font-weight: 600; text-align: right; }
+    .row.mode-blue input[type="number"] { border-color: var(--blue); color: #9ec5ff; }
+    .row.mode-purple input[type="number"] { border-color: var(--purple); color: #e2bdff; }
+
+    .quick-btns {
+      display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+    }
+    .q-btn {
+      padding: 4px 9px; font-size: 0.78rem; border-radius: 5px;
+      background: #1c1712; border: 1px solid #3c3124; color: var(--muted); cursor: pointer; font-weight: 600;
+    }
+    .q-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .q-btn.yellow-btn {
+      background: rgba(245, 185, 66, 0.15); border-color: var(--gold-dim); color: var(--gold); font-weight: 700;
+    }
+    .q-btn.blue-btn {
+      background: var(--blue-bg); border-color: var(--blue); color: #7bb0ff; font-weight: 700;
+    }
+    .q-btn.blue-btn:hover { background: rgba(59, 130, 246, 0.26); color: #fff; }
+    .q-btn.red-btn {
+      background: var(--red-bg); border-color: var(--red); color: #fca5a5; font-weight: 700;
+    }
+    .q-btn.red-btn:hover { background: rgba(239, 68, 68, 0.28); color: #fff; }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; background: rgba(245, 185, 66, 0.1);
+      border: 1px solid var(--gold-dim); border-radius: 10px; margin-bottom: 14px;
+    }
+    .results {
+      background: #120f0c; border: 1px solid var(--gold); border-radius: 10px; padding: 15px;
+      text-align: center;
+    }
+    .total-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .total-val { font-size: 1.95rem; font-weight: 800; color: var(--gold); margin: 4px 0; }
+    .meta {
+      display: flex; justify-content: space-around; font-size: 0.84rem; color: var(--muted);
+      margin-top: 8px; border-top: 1px solid #2e261c; padding-top: 8px;
+    }
+    .meta strong { color: var(--text); }
+
+    /* Add Combined Effective Fame to Storage Button */
+    .deposit-effective-btn {
+      width: 100%; margin-top: 11px; padding: 9px 12px; font-size: 0.88rem; font-weight: 800;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(245, 185, 66, 0.1));
+      color: var(--gold); border: 1px solid var(--gold); border-radius: 8px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .deposit-effective-btn:hover:not(:disabled) {
+      background: var(--gold); color: #161310;
+    }
+    .deposit-effective-btn:active:not(:disabled) { transform: scale(0.99); }
+    .deposit-toast {
+      margin-top: 6px; font-size: 0.78rem; color: #6ee7a4; font-weight: 600; min-height: 16px;
+    }
+
+    .goal-bar-controls { display: flex; gap: 8px; margin-top: 10px; }
+    .goal-bar-controls select { flex: 1; min-width: 0; }
+
+    button {
+      background: #2b241c; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 11px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button.primary { background: var(--gold); color: #161310; border-color: var(--gold); }
+    button.primary:hover { opacity: 0.9; color: #161310; }
+    button.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .progress-wrap { margin-top: 10px; background: #262018; height: 10px; border-radius: 99px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
+    .goal-text { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+    .editor-panel {
+      display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #2e261c; text-align: left;
+    }
+    .editor-panel.open { display: block; }
+    .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .editor-header span { font-size: 0.88rem; font-weight: 700; color: var(--gold); }
+    .goal-item {
+      display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
+      background: #1a1612; padding: 6px; border-radius: 8px; border: 1px solid #332a1f;
+    }
+    .goal-item input[type="text"] { flex: 1; min-width: 0; border-color: #3a3023; }
+    .goal-item input[type="number"] { width: 100px; border-color: #3a3023; }
+    .icon-btn { padding: 6px 8px; font-size: 0.78rem; line-height: 1; }
+    .add-goal-form { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .add-goal-form input[type="text"] { flex: 1; min-width: 150px; }
+
+    /* Right Column: Storage, Inventory, Market */
+    .vault-box {
+      background: linear-gradient(145deg, #17130f, #211b14);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .vault-val { font-size: 1.85rem; font-weight: 800; color: var(--gold); margin: 2px 0 8px; }
+    .x2-preview {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(61, 139, 94, 0.22); border: 1px solid rgba(92, 230, 150, 0.45);
+      color: #6ee7a4; padding: 5px 12px; border-radius: 99px; font-size: 0.86rem; font-weight: 700;
+    }
+    .vault-edit-row {
+      display: flex; gap: 8px; margin-top: 12px; align-items: center;
+    }
+    .vault-edit-row input { flex: 1; text-align: left; }
+
+    .inv-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .inv-slot {
+      background: #15110d; border: 1px solid #3b3022; border-radius: 10px;
+      padding: 10px 8px; text-align: center; transition: border-color 0.2s;
+    }
+    .inv-slot.has-items { border-color: var(--gold-dim); background: #1c1610; }
+    .inv-icon { font-size: 1.4rem; margin-bottom: 2px; }
+    .inv-name { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .inv-count { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 3px 0; }
+    .inv-stacks { font-size: 0.72rem; color: var(--gold); font-weight: 600; }
+    .stack-blocks {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 3px;
+      margin-top: 6px; min-height: 10px;
+    }
+    .s-block {
+      width: 10px; height: 6px; border-radius: 2px; background: var(--gold);
+    }
+    .s-block.partial { background: var(--blue); opacity: 0.85; }
+
+    .market-breakdown {
+      background: #15110d; border: 1px solid #382d20; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.86rem;
+    }
+    .m-line {
+      display: flex; justify-content: space-between; padding: 4px 0;
+      border-bottom: 1px dashed #2c2419; color: var(--muted);
+    }
+    .m-line:last-child { border-bottom: none; }
+    .m-line strong { color: var(--text); }
+    .m-total {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gold-dim);
+      font-size: 1rem; font-weight: 800; color: var(--gold);
+    }
+    .sell-btn {
+      width: 100%; padding: 11px; font-size: 0.96rem; font-weight: 800;
+      background: linear-gradient(135deg, #3d8b5e, #2b6945);
+      color: #fff; border: 1px solid #5ce696; border-radius: 9px;
+      cursor: pointer; transition: transform 0.1s, opacity 0.15s;
+    }
+    .sell-btn:hover:not(:disabled) { opacity: 0.92; color: #fff; }
+    .sell-btn:active:not(:disabled) { transform: scale(0.99); }
+    .sell-toast {
+      margin-top: 8px; font-size: 0.8rem; text-align: center;
+      color: #6ee7a4; min-height: 18px; font-weight: 600;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex; gap: 8px; background: var(--card); border: 2px solid var(--border);
+      border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 14px; font-size: 0.95rem; font-weight: 800; border-radius: 9px;
+      background: #1c1712; border: 1px solid #3c3124; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.28), rgba(245, 185, 66, 0.12));
+      border-color: var(--gold); color: var(--gold);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Elections */
+    .elect-wrap { display: flex; flex-direction: column; gap: 14px; }
+    #electionCards { display: flex; flex-direction: column; gap: 14px; }
+    .elect-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .elect-head h1 { margin: 0; text-align: left; }
+    .elect-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #2a231b, #1b1611);
+      border: 2px solid var(--border); border-radius: 14px; padding: 16px 18px 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    }
+    .elect-card.locked { border-color: #5a4a30; }
+    .elect-row {
+      display: grid; grid-template-columns: 150px 1fr auto auto; gap: 18px; align-items: center;
+    }
+    @media (max-width: 760px) {
+      .elect-row { grid-template-columns: 1fr 1fr; }
+      .elect-name { grid-column: 1 / -1; }
+      .elect-ranks { grid-column: 1 / -1; }
+    }
+    .elect-name { font-size: 1.15rem; font-weight: 700; letter-spacing: 2px; color: var(--text); display: flex; align-items: center; gap: 12px; }
+    .elect-card.locked .elect-name { color: var(--muted); }
+    .lock-icon { font-size: 1.9rem; filter: drop-shadow(0 0 4px rgba(245,185,66,0.5)); }
+    .elect-ranks { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .rank-chip { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 74px; text-align: center; }
+    .rank-chip svg { width: 44px; height: 44px; }
+    .rank-chip.dim { opacity: 0.35; }
+    .rank-chip .rk-name { font-size: 0.64rem; color: var(--muted); line-height: 1.15; font-weight: 600; }
+    .rank-chip .rk-fame { font-size: 0.66rem; color: var(--gold); font-weight: 700; }
+    .rank-chip .rk-lock { font-size: 0.7rem; color: var(--muted); }
+    .lvl-badge {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--gold-dim);
+      background: radial-gradient(circle, #3a2d1a, #1c150d); color: var(--gold);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem;
+    }
+    .elect-stat { text-align: center; min-width: 120px; }
+    .elect-stat .num { font-size: 1.45rem; font-weight: 800; color: var(--text); }
+    .elect-stat .lbl { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+    .elect-card.t-town .lbl { color: var(--gold); }
+    .elect-card.t-district .lbl { color: #8fb3e8; }
+    .elect-card.t-street .lbl { color: #e8924a; }
+    .elect-timer {
+      margin-top: 12px; background: rgba(0,0,0,0.35); border: 1px solid #3a3023; border-radius: 6px;
+      padding: 7px 12px; display: flex; align-items: center; gap: 12px; font-size: 0.82rem; font-weight: 700;
+    }
+    .elect-timer .left { min-width: 150px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .elect-timer .total { min-width: 70px; text-align: right; color: var(--muted); }
+    .elect-track { position: relative; flex: 1; height: 6px; background: #2a241c; border-radius: 99px; }
+    .elect-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #cfc7b8, #8c8473); width: 0%; transition: width 0.9s linear; }
+    .elect-tick { position: absolute; left: 50%; top: -4px; width: 2px; height: 14px; background: #8c8473; }
+    .elect-card.ended .left { color: #fca5a5; }
+    .elect-editor { display: none; }
+    .elect-editor.open { display: block; }
+    .ed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 880px) { .ed-grid { grid-template-columns: 1fr; } }
+    .ed-box { background: #1a1612; border: 1px solid #332a1f; border-radius: 10px; padding: 12px; }
+    .ed-box h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--gold); }
+    .ed-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 0.8rem; color: var(--muted); }
+    .ed-line input[type="number"] { width: 82px; }
+    .ed-inline { display: flex; gap: 5px; align-items: center; }
+    .ed-inline { flex-wrap: wrap; justify-content: flex-end; }
+    .ed-inline input[type="number"] { width: 48px; padding: 5px 5px; }
+
+    /* Rank glow in Elections tab (driven by the goal picked in the Fame Calculator) */
+    .rank-chip { position: relative; transition: opacity 0.25s; }
+    .rank-chip.glow { opacity: 1 !important; animation: rankFloat 1.8s ease-in-out infinite; }
+    .rank-chip.glow svg { filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 14px currentColor); }
+    .rank-chip.glow .rk-name { color: var(--text); }
+    .rank-chip.glow::after {
+      content: '🎯 GOAL'; font-size: 0.55rem; font-weight: 900; letter-spacing: 1px;
+      color: #161310; background: var(--gold); padding: 1px 7px; border-radius: 99px;
+      box-shadow: 0 0 10px rgba(245,185,66,0.7);
+    }
+    /* Acquired ranks: steady glow + check mark. Ranks you don't own stay dim. */
+    .rank-chip.owned { opacity: 1; }
+    .rank-chip.owned svg { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 11px currentColor); }
+    .rank-chip.owned .rk-name { color: var(--text); }
+    .rank-chip.owned::before {
+      content: '✔'; position: absolute; top: -5px; right: 7px; width: 17px; height: 17px; border-radius: 50%;
+      background: #3d8b5e; color: #fff; font-size: 0.66rem; font-weight: 900; z-index: 2;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 0 9px rgba(92,230,150,0.75);
+    }
+    .own-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .own-head h2 { margin: 0; }
+    .own-count {
+      font-size: 0.8rem; font-weight: 800; color: #6ee7a4; background: rgba(61,139,94,0.2);
+      border: 1px solid rgba(92,230,150,0.4); padding: 3px 10px; border-radius: 99px;
+    }
+    .own-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 880px) { .own-grid { grid-template-columns: 1fr; } }
+    .own-group { background: #1a1612; border: 1px solid #332a1f; border-radius: 10px; padding: 10px; }
+    .own-group h3 { margin: 0 0 8px; font-size: 0.85rem; letter-spacing: 2px; }
+    .own-item {
+      display: flex; align-items: center; gap: 9px; padding: 6px 8px; margin-bottom: 6px; border-radius: 8px;
+      background: #15110d; border: 1px solid #2f261b; cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--muted);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .own-item:hover { border-color: var(--gold-dim); }
+    .own-item.checked { border-color: rgba(92,230,150,0.55); background: rgba(61,139,94,0.14); color: var(--text); }
+    .own-item input { width: 17px; height: 17px; accent-color: #3d8b5e; cursor: pointer; flex-shrink: 0; }
+    .own-item svg { width: 26px; height: 26px; flex-shrink: 0; }
+    .own-item .own-fame { margin-left: auto; font-size: 0.72rem; color: var(--gold); font-weight: 700; }
+    @keyframes rankFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .elect-card.has-goal {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(245,185,66,0.28), 0 10px 28px rgba(0,0,0,0.5);
+    }
+
+    /* Epic goal panel (Fame Calculator) */
+    .goal-panel {
+      margin-top: 14px; padding: 14px; border-radius: 12px; text-align: left; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #1d1710, #120e0a); border: 1px solid var(--gold-dim);
+      box-shadow: inset 0 0 30px rgba(245,185,66,0.06);
+    }
+    .goal-panel.active { animation: panelGlow 3s ease-in-out infinite; }
+    @keyframes panelGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(245,185,66,0), inset 0 0 30px rgba(245,185,66,0.06); }
+      50% { box-shadow: 0 0 24px rgba(245,185,66,0.28), inset 0 0 40px rgba(245,185,66,0.12); }
+    }
+    .goal-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .goal-emblem {
+      position: relative; width: 76px; height: 76px; flex-shrink: 0; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: var(--muted);
+      background: radial-gradient(circle, #2a2014, #120d08); border: 2px solid currentColor;
+    }
+    .goal-panel.active .goal-emblem::before {
+      content: ''; position: absolute; inset: -16px; border-radius: 50%; z-index: 0; filter: blur(7px);
+      background: conic-gradient(from 0deg, transparent, color-mix(in srgb, currentColor 55%, transparent), transparent 30%, transparent 50%, color-mix(in srgb, currentColor 40%, transparent), transparent 80%);
+      animation: emblemSpin 6s linear infinite;
+    }
+    @keyframes emblemSpin { to { transform: rotate(360deg); } }
+    .goal-emblem > * { position: relative; z-index: 1; }
+    .goal-emblem svg { width: 48px; height: 48px; filter: drop-shadow(0 0 8px currentColor); }
+    .goal-emblem .emb-glyph { font-size: 1.9rem; }
+    .goal-info { flex: 1; min-width: 0; }
+    .goal-kicker { font-size: 0.64rem; letter-spacing: 2px; font-weight: 800; color: var(--muted); }
+    .goal-title { font-size: 1.12rem; font-weight: 800; color: var(--gold); line-height: 1.2; text-shadow: 0 0 12px rgba(245,185,66,0.35); }
+    .goal-target { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .goal-pct { font-size: 1.75rem; font-weight: 900; color: #5ce696; text-shadow: 0 0 14px rgba(92,230,150,0.45); font-variant-numeric: tabular-nums; }
+    .progress-wrap.epic { height: 14px; border: 1px solid #3a3023; background: #0e0b08; }
+    .progress-wrap.epic .progress-bar {
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.2) 0 8px, transparent 8px 16px),
+                  linear-gradient(90deg, #2b8a57, #5ce696, #f5b942);
+      background-size: 32px 32px, 100% 100%;
+      animation: barMove 1s linear infinite; box-shadow: 0 0 12px rgba(92,230,150,0.55);
+    }
+    @keyframes barMove { to { background-position: 32px 0, 0 0; } }
+    .progress-wrap.epic.done .progress-bar { box-shadow: 0 0 18px var(--gold); }
+    #goalText { text-align: center; }
+    .rank-ladder { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+    .ladder-item {
+      width: 82px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px;
+      background: #17120d; border: 1px solid #3a3023; border-radius: 10px; cursor: pointer;
+      opacity: 0.72; transition: transform 0.15s, opacity 0.15s;
+    }
+    .ladder-item:hover:not(:disabled) { opacity: 1; transform: translateY(-2px); }
+    .ladder-item svg { width: 30px; height: 30px; }
+    .ladder-item .ld-glyph { font-size: 1.4rem; line-height: 30px; }
+    .ladder-item .ld-name { font-size: 0.62rem; color: var(--muted); line-height: 1.15; font-weight: 700; text-align: center; }
+    .ladder-item .ld-fame { font-size: 0.64rem; color: var(--gold); font-weight: 800; }
+    .ladder-item.selected {
+      opacity: 1; border-color: var(--gold); background: linear-gradient(180deg, rgba(245,185,66,0.22), #17120d);
+      animation: chipGlow 2s ease-in-out infinite;
+    }
+    .ladder-item.selected svg { filter: drop-shadow(0 0 6px currentColor); }
+    .ladder-item.selected .ld-name { color: var(--text); }
+    @keyframes chipGlow { 0%, 100% { box-shadow: 0 0 6px rgba(245,185,66,0.35); } 50% { box-shadow: 0 0 18px rgba(245,185,66,0.85); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="top-bar">
+      <div class="credit-badge">
+        <span>By <strong>mikail</strong></span>
+        <span>&bull;</span>
+        <svg viewBox="0 0 127.14 96.36" aria-hidden="true">
+          <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
+        </svg>
+        <span class="discord-tag">lightuponlight99</span>
+      </div>
+      <button type="button" class="popout-btn" id="popoutBtn" title="Open clean floating window without address bar">
+        ↗ Popout Window
+      </button>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="tabCalc">🧮 Fame Calculator</button>
+      <button type="button" class="tab-btn" data-tab="tabElections">🗳️ Elections</button>
+    </div>
+
+    <div class="tab-panel active" id="tabCalc">
+    <div class="main-grid">
+      <div class="panel-card">
+        <h1>Dino Storm Fame Calculator</h1>
+        <div class="sub">1 Gold Rock = 2 Gold Nuggets = 15 Gold Tinsel (150 Fame)</div>
+
+        <div class="legend">
+          <span class="pill yellow">🎚 Single Max (30/60)</span>
+          <span class="pill blue">📦 Stack Mode (+Stack)</span>
+          <span class="pill purple">⌨️ Custom Typed</span>
+        </div>
+
+        <div class="row mode-yellow" id="tinselRow">
+          <div class="row-top">
+            <span class="label">✨ Gold Tinsel</span>
+            <div class="badges">
+              <span class="rate">10 Fame each</span>
+              <span class="stack-badge" id="tinselStacks">0 stacks</span>
+              <span class="fame-earned" id="tinselFame">+0 Fame</span>
+            </div>
+          </div>
+          <div class="controls">
+            <input type="range" id="tinselRange" min="0" max="30" value="0" />
+            <input type="number" id="tinselNum" min="0" value="0" />
+          </div>
+          <div class="quick-btns">
+            <button type="button" class="q-btn" data-target="tinsel" data-val="0">0</button>
+            <button type="button" class="q-btn" data-target="tinsel" data-val="10">10</button>
+            <button type="button" class="q-btn" data-target="tinsel" data-val="15">15</button>
+            <button type="button" class="q-btn yellow-btn" data-target="tinsel" data-val="30">🎚 Max 1 Stack (30)</button>
+            <button type="button" class="q-btn blue-btn" data-stack="tinsel" data-step="30">📦 +1 Stack (30x)</button>
+            <button type="button" class="q-btn red-btn" data-sub="tinsel" data-step="30">📦 -1 Stack</button>
+          </div>
+        </div>
+
+        <div class="row mode-yellow" id="nuggetRow">
+          <div class="row-top">
+            <span class="label">🪙 Gold Nuggets</span>
+            <div class="badges">
+              <span class="rate">75 Fame each</span>
+              <span class="stack-badge" id="nuggetStacks">0 stacks</span>
+              <span class="fame-earned" id="nuggetFame">+0 Fame</span>
+            </div>
+          </div>
+          <div class="controls">
+            <input type="range" id="nuggetRange" min="0" max="60" value="0" />
+            <input type="number" id="nuggetNum" min="0" value="0" />
+          </div>
+          <div class="quick-btns">
+            <button type="button" class="q-btn" data-target="nugget" data-val="0">0</button>
+            <button type="button" class="q-btn" data-target="nugget" data-val="15">15</button>
+            <button type="button" class="q-btn" data-target="nugget" data-val="30">30</button>
+            <button type="button" class="q-btn yellow-btn" data-target="nugget" data-val="60">🎚 Max 1 Stack (60)</button>
+            <button type="button" class="q-btn blue-btn" data-stack="nugget" data-step="60">📦 +1 Stack (60x)</button>
+            <button type="button" class="q-btn red-btn" data-sub="nugget" data-step="60">📦 -1 Stack</button>
+          </div>
+        </div>
+
+        <div class="row mode-yellow" id="rockRow">
+          <div class="row-top">
+            <span class="label">🪨 Gold Rocks</span>
+            <div class="badges">
+              <span class="rate">150 Fame each</span>
+              <span class="stack-badge" id="rockStacks">0 stacks</span>
+              <span class="fame-earned" id="rockFame">+0 Fame</span>
+            </div>
+          </div>
+          <div class="controls">
+            <input type="range" id="rockRange" min="0" max="60" value="0" />
+            <input type="number" id="rockNum" min="0" value="0" />
+          </div>
+          <div class="quick-btns">
+            <button type="button" class="q-btn" data-target="rock" data-val="0">0</button>
+            <button type="button" class="q-btn" data-target="rock" data-val="15">15</button>
+            <button type="button" class="q-btn" data-target="rock" data-val="30">30</button>
+            <button type="button" class="q-btn yellow-btn" data-target="rock" data-val="60">🎚 Max 1 Stack (60)</button>
+            <button type="button" class="q-btn blue-btn" data-stack="rock" data-step="60">📦 +1 Stack (60x)</button>
+            <button type="button" class="q-btn red-btn" data-sub="rock" data-step="60">📦 -1 Stack</button>
+          </div>
+        </div>
+
+        <div class="row mode-purple">
+          <div class="row-top">
+            <span class="label">⚔️ Combat Fame Time</span>
+            <div class="badges">
+              <span class="rate">Fame to be earned</span>
+              <span class="fame-earned" id="cftFame">+0 Fame</span>
+            </div>
+          </div>
+          <div class="controls">
+            <input type="number" id="cftNum" min="0" value="0" style="width: 100%;" placeholder="Type Combat Fame Time remaining (e.g. 3340)..." />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label for="firstWin" style="font-weight: 600; cursor: pointer;">⚡ Apply 2x First-Win Election Bonus</label>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <input type="checkbox" id="firstWin" style="width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer;" />
+            <button type="button" id="resetLootBtn" class="danger">Reset Ore</button>
+          </div>
+        </div>
+
+        <div class="results">
+          <div class="total-label">Combined Effective Fame (Stored + Ore + CFT)</div>
+          <div class="total-val" id="totalFame">0</div>
+          <div class="meta">
+            <div>Raw Total: <strong id="rawFame">0</strong></div>
+            <div>Ore Rock Eq: <strong id="rockEq">0</strong></div>
+          </div>
+
+          <button type="button" class="deposit-effective-btn" id="addEffectiveToStorageBtn" disabled>
+            📥 Add Combined Effective Fame to Storage
+          </button>
+          <div class="deposit-toast" id="depositToast"></div>
+
+          <div class="goal-panel" id="goalPanel">
+            <div class="goal-hero">
+              <div class="goal-emblem" id="goalEmblem"><span class="emb-glyph">🎯</span></div>
+              <div class="goal-info">
+                <div class="goal-kicker" id="goalKicker">CURRENT GOAL</div>
+                <div class="goal-title" id="goalTitle">No goal selected</div>
+                <div class="goal-target" id="goalTarget">Pick a rank below to track it</div>
+              </div>
+              <div class="goal-pct" id="goalPct">0%</div>
+            </div>
+
+            <div class="goal-bar-controls">
+              <select id="goalSelect"></select>
+              <button id="toggleEditorBtn" type="button">⚙️ Edit Goals</button>
+              <button id="clearGoalBtn" type="button" class="danger" title="Unselect the goal and remove the glow in Elections">✖ Clear</button>
+            </div>
+            <div class="progress-wrap epic" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="goal-text" id="goalText">0% of goal reached</div>
+
+            <div class="rank-ladder" id="rankLadder"></div>
+          </div>
+
+          <div class="editor-panel" id="editorPanel">
+            <div class="editor-header">
+              <span>Manage Goals (Auto-Saved)</span>
+              <button id="resetGoalsBtn" type="button" class="danger">Reset Defaults</button>
+            </div>
+            <div id="goalList"></div>
+            <div class="add-goal-form">
+              <input type="text" id="newGoalName" placeholder="Goal name (e.g. Sheriff Run)" />
+              <input type="number" id="newGoalTarget" min="1" placeholder="Target Fame" />
+              <button id="addGoalBtn" type="button" class="primary">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="panel-card">
+          <h2>
+            <span>🏦 Current Fame Storage</span>
+            <button type="button" id="clearStorageBtn" class="danger" style="padding: 4px 8px; font-size: 0.76rem;">Clear</button>
+          </h2>
+          <div class="vault-box">
+            <div class="total-label">Saved Ranger Fame</div>
+            <div class="vault-val" id="storedFameDisplay">0</div>
+            <div class="x2-preview" id="storedFameX2">⚡ With 2x Bonus: 0 Fame</div>
+
+            <div class="vault-edit-row">
+              <input type="number" id="storedFameInput" min="0" value="0" placeholder="Type stored Fame..." />
+              <button type="button" id="setStorageBtn" class="primary">Update</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>
+            <span>🎒 Ore Inventory</span>
+            <span style="font-size: 0.78rem; color: var(--muted); font-weight: 500;" id="invTotalItems">0 items</span>
+          </h2>
+          <div class="inv-grid">
+            <div class="inv-slot" id="invTinselSlot">
+              <div class="inv-icon">✨</div>
+              <div class="inv-name">Gold Tinsel</div>
+              <div class="inv-count" id="invTinselCount">0</div>
+              <div class="inv-stacks" id="invTinselStacks">0 stacks</div>
+              <div class="stack-blocks" id="invTinselBlocks"></div>
+            </div>
+            <div class="inv-slot" id="invNuggetSlot">
+              <div class="inv-icon">🪙</div>
+              <div class="inv-name">Gold Nuggets</div>
+              <div class="inv-count" id="invNuggetCount">0</div>
+              <div class="inv-stacks" id="invNuggetStacks">0 stacks</div>
+              <div class="stack-blocks" id="invNuggetBlocks"></div>
+            </div>
+            <div class="inv-slot" id="invRockSlot">
+              <div class="inv-icon">🪨</div>
+              <div class="inv-name">Gold Rocks</div>
+              <div class="inv-count" id="invRockCount">0</div>
+              <div class="inv-stacks" id="invRockStacks">0 stacks</div>
+              <div class="stack-blocks" id="invRockBlocks"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>
+            <span>⚖️ Gold Ore Market</span>
+            <span style="font-size: 0.78rem; color: var(--muted); font-weight: 500;">Instant Vault Deposit</span>
+          </h2>
+          <div class="market-breakdown">
+            <div class="m-line">
+              <span>✨ Tinsel (<span id="mTinselQty">0</span> &times; 10)</span>
+              <strong id="mTinselVal">+0 Fame</strong>
+            </div>
+            <div class="m-line">
+              <span>🪙 Nuggets (<span id="mNuggetQty">0</span> &times; 75)</span>
+              <strong id="mNuggetVal">+0 Fame</strong>
+            </div>
+            <div class="m-line">
+              <span>🪨 Rocks (<span id="mRockQty">0</span> &times; 150)</span>
+              <strong id="mRockVal">+0 Fame</strong>
+            </div>
+            <div class="m-total">
+              <span>Market Sale Value:</span>
+              <span id="mTotalVal">+0 Fame</span>
+            </div>
+          </div>
+          <button type="button" class="sell-btn" id="marketSellBtn" disabled>
+            💰 Market Sell &rarr; Add to Current Fame
+          </button>
+          <div class="sell-toast" id="sellToast"></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="tab-panel" id="tabElections">
+      <div class="elect-wrap">
+        <div class="panel-card">
+          <div class="elect-head">
+            <h1>🗳️ Elections</h1>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="editElectionsBtn">⚙️ Edit Election Data</button>
+              <button type="button" id="resetElectionsBtn" class="danger">Reset to Defaults</button>
+            </div>
+          </div>
+          <div class="sub" style="text-align:left; margin:6px 0 0;">Live countdowns for Town, District and Street elections. Timers keep running even after you close the page.</div>
+        </div>
+
+        <div class="panel-card" id="ownedPanel">
+          <div class="own-head">
+            <h2><span>✅ Acquired Ranks</span></h2>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="own-count" id="ownedCount">0 / 12 acquired</span>
+              <button type="button" id="ownedAllBtn">Select All</button>
+              <button type="button" id="ownedClearBtn" class="danger">Clear</button>
+            </div>
+          </div>
+          <div class="sub" style="text-align:left; margin:-4px 0 12px;">Tick the ranks you already have. Acquired ranks glow in the cards below, the rest stay dim. Picking a goal still adds the 🎯 GOAL effect.</div>
+          <div class="own-grid" id="ownedGrid"></div>
+        </div>
+
+        <div id="electionCards"></div>
+
+        <div class="panel-card elect-editor" id="electionEditor">
+          <h2><span>⚙️ Edit Election Data (Auto-Saved)</span></h2>
+          <div class="ed-grid" id="electionEditorGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GOALS = [
+      { id: 't1', name: 'Town: Assistant Deputy', target: 2000000 },
+      { id: 't2', name: 'Town: Deputy', target: 3000000 },
+      { id: 't3', name: 'Town: Marshall', target: 4000000 },
+      { id: 't4', name: 'Town: Sheriff', target: 5000000 },
+      { id: 'g5', name: 'District: Board Member (1)', target: 300000 },
+      { id: 'g5c', name: 'District: Constable (2)', target: 300000 },
+      { id: 'g6', name: 'District: - Councillor (3)', target: 800000 },
+      { id: 'g7', name: 'District 4 - Governor / Cyber Dinos', target: 1500000 },
+      { id: 'g1', name: 'Street: Ranger (1)', target: 20000 },
+      { id: 'g2', name: 'Street: Chief Ranger (2)', target: 30000 },
+      { id: 'g3', name: 'Street: Speaker (3)', target: 40000 },
+      { id: 'g4', name: 'Street Director (5) / Supreme Guns', target: 75000 }
+    ];
+
+    function loadGoals() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('dinoStormGoals'));
+        if (Array.isArray(saved) && saved.length > 0) {
+          if (!saved.some(g => g.id === 't1')) {
+            saved.unshift(
+              { id: 't1', name: 'Town: Assistant Deputy', target: 2000000 },
+              { id: 't2', name: 'Town: Deputy', target: 3000000 },
+              { id: 't3', name: 'Town: Marshall', target: 4000000 },
+              { id: 't4', name: 'Town: Sheriff', target: 5000000 });
+            try { localStorage.setItem('dinoStormGoals', JSON.stringify(saved)); } catch (e) {}
+          }
+          const oldIdx = saved.findIndex(g => g.id === 'g5' && /Board \/ Constable/.test(g.name));
+          if (oldIdx !== -1 && !saved.some(g => g.id === 'g5c')) {
+            const t = Number(saved[oldIdx].target) || 300000;
+            saved.splice(oldIdx, 1,
+              { id: 'g5', name: 'District: Board Member (1)', target: t },
+              { id: 'g5c', name: 'District: Constable (2)', target: t });
+            try { localStorage.setItem('dinoStormGoals', JSON.stringify(saved)); } catch (e) {}
+          }
+          if (!localStorage.getItem('dinoStormGoalsOrderV2')) {
+            const order = DEFAULT_GOALS.map(g => g.id);
+            const known = saved.filter(g => order.indexOf(g.id) !== -1)
+              .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+            const custom = saved.filter(g => order.indexOf(g.id) === -1);
+            saved.length = 0;
+            known.concat(custom).forEach(g => saved.push(g));
+            localStorage.setItem('dinoStormGoalsOrderV2', '1');
+            localStorage.setItem('dinoStormGoals', JSON.stringify(saved));
+          }
+          return saved;
+        }
+      } catch (e) {}
+      return DEFAULT_GOALS.map(g => ({ ...g }));
+    }
+
+    function loadStoredFame() {
+      try {
+        const val = Number(localStorage.getItem('dinoStormStoredFame'));
+        return isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    let storedFame = loadStoredFame();
+    let goals = loadGoals();
+    function loadSelectedGoal() {
+      const first = goals.some(g => g.id === 'g1') ? 'g1' : (goals[0] ? goals[0].id : '');
+      try {
+        const v = localStorage.getItem('dinoStormSelectedGoal');
+        if (v === null) return first;
+        if (v === '') return '';
+        if (goals.some(g => g.id === v)) return v;
+      } catch (e) {}
+      return first;
+    }
+    let selectedGoalId = loadSelectedGoal();
+    let hideStoredFromCombined = false;
+
+    function saveSelectedGoal() {
+      try { localStorage.setItem('dinoStormSelectedGoal', selectedGoalId); } catch (e) {}
+    }
+
+    // Which goal lights up which rank chips in the Elections tab, and the icon each goal uses
+    const GOAL_RANK_KEYS = {
+      g1: ['street:0'], g2: ['street:1'], g3: ['street:2'], g4: ['street:3'],
+      t1: ['town:0'], t2: ['town:1'], t3: ['town:2'], t4: ['town:3'],
+      g5: ['district:0'], g5c: ['district:1'], g6: ['district:2'], g7: ['district:3']
+    };
+    const GOAL_VISUALS = {
+      t1: { tier: 'town', stripes: 1, kind: 'star' }, t2: { tier: 'town', stripes: 2, kind: 'star' },
+      t3: { tier: 'town', stripes: 3, kind: 'star' }, t4: { tier: 'town', stripes: 4, kind: 'star' },
+      g1: { tier: 'street', stripes: 1, kind: 'bars' }, g2: { tier: 'street', stripes: 2, kind: 'bars' },
+      g3: { tier: 'street', stripes: 3, kind: 'bars' }, g4: { tier: 'street', stripes: 4, kind: 'bars' },
+      g5: { tier: 'district', stripes: 1, kind: 'chev' }, g5c: { tier: 'district', stripes: 2, kind: 'chev' }, g6: { tier: 'district', stripes: 3, kind: 'chev' },
+      g7: { tier: 'district', stripes: 4, kind: 'chev' }
+    };
+
+    // Name-based fallback so goals you re-created or renamed still match their rank
+    const GOAL_NAME_RULES = [
+      { re: /assistant\s+deputy/i,        keys: ['town:0'],     vis: { tier: 'town', stripes: 1, kind: 'star' } },
+      { re: /deputy/i,                      keys: ['town:1'],     vis: { tier: 'town', stripes: 2, kind: 'star' } },
+      { re: /marsh?al/i,                    keys: ['town:2'],     vis: { tier: 'town', stripes: 3, kind: 'star' } },
+      { re: /sheriff/i,                     keys: ['town:3'],     vis: { tier: 'town', stripes: 4, kind: 'star' } },
+      { re: /board.*constable|constable.*board/i, keys: ['district:0', 'district:1'], vis: { tier: 'district', stripes: 2, kind: 'chev' } },
+      { re: /board/i,                       keys: ['district:0'], vis: { tier: 'district', stripes: 1, kind: 'chev' } },
+      { re: /constable/i,                   keys: ['district:1'], vis: { tier: 'district', stripes: 2, kind: 'chev' } },
+      { re: /coun\w*l+[eo]r/i,              keys: ['district:2'], vis: { tier: 'district', stripes: 3, kind: 'chev' } },
+      { re: /governor|cyber\s*dinos/i,      keys: ['district:3'], vis: { tier: 'district', stripes: 4, kind: 'chev' } },
+      { re: /chief\s+ranger/i,             keys: ['street:1'],   vis: { tier: 'street', stripes: 2, kind: 'bars' } },
+      { re: /ranger/i,                      keys: ['street:0'],   vis: { tier: 'street', stripes: 1, kind: 'bars' } },
+      { re: /speaker/i,                     keys: ['street:2'],   vis: { tier: 'street', stripes: 3, kind: 'bars' } },
+      { re: /director|supreme\s*guns/i,     keys: ['street:3'],   vis: { tier: 'street', stripes: 4, kind: 'bars' } }
+    ];
+
+    // Rank keys + icon for a goal: by its id first, then by its name
+    function goalInfo(goal) {
+      if (!goal) return { keys: [], vis: null };
+      if (GOAL_RANK_KEYS[goal.id]) return { keys: GOAL_RANK_KEYS[goal.id], vis: GOAL_VISUALS[goal.id] || null };
+      const name = String(goal.name || '');
+      for (let i = 0; i < GOAL_NAME_RULES.length; i++) {
+        if (GOAL_NAME_RULES[i].re.test(name)) return { keys: GOAL_NAME_RULES[i].keys, vis: GOAL_NAME_RULES[i].vis };
+      }
+      return { keys: [], vis: null };
+    }
+
+    // Ranks the player already has (keys like 'street:0'); saved in the browser
+    function loadOwnedRanks() {
+      try {
+        const a = JSON.parse(localStorage.getItem('dinoStormOwnedRanks'));
+        if (Array.isArray(a)) return new Set(a);
+      } catch (e) {}
+      return new Set();
+    }
+    const ownedRanks = loadOwnedRanks();
+    function saveOwnedRanks() {
+      try { localStorage.setItem('dinoStormOwnedRanks', JSON.stringify(Array.from(ownedRanks))); } catch (e) {}
+    }
+
+    // Every document showing the Elections tab (main page + popout) so the glow stays in sync
+    const glowDocs = new Set();
+    function applyGoalGlow() {
+      const keys = goalInfo(goals.find(g => g.id === selectedGoalId)).keys;
+      glowDocs.forEach(doc => {
+        if (!doc.defaultView || doc.defaultView.closed) { glowDocs.delete(doc); return; }
+        doc.querySelectorAll('.rank-chip[data-rank]').forEach(chip => {
+          const key = chip.getAttribute('data-rank');
+          const owned = ownedRanks.has(key);
+          chip.classList.toggle('glow', keys.indexOf(key) !== -1);
+          chip.classList.toggle('owned', owned);
+          chip.classList.toggle('dim', !owned);
+        });
+        doc.querySelectorAll('.own-check').forEach(cb => {
+          const owned = ownedRanks.has(cb.getAttribute('data-rank'));
+          cb.checked = owned;
+          cb.closest('.own-item').classList.toggle('checked', owned);
+        });
+        const cnt = doc.getElementById('ownedCount');
+        if (cnt) {
+          let total = 0;
+          Object.keys(ELECTION_RANKS).forEach(k => { total += ELECTION_RANKS[k].length; });
+          cnt.textContent = ownedRanks.size + ' / ' + total + ' acquired';
+        }
+        doc.querySelectorAll('.elect-card').forEach(card => {
+          card.classList.toggle('has-goal', !!card.querySelector('.rank-chip.glow'));
+        });
+      });
+    }
+
+    function saveStoredFame() {
+      try {
+        localStorage.setItem('dinoStormStoredFame', String(storedFame));
+      } catch (e) {}
+    }
+
+    function saveGoals() {
+      try {
+        localStorage.setItem('dinoStormGoals', JSON.stringify(goals));
+      } catch (e) {}
+    }
+
+    function setupCalculatorLogic(rootDoc) {
+      const ITEMS = {
+        tinsel: { row: 'tinselRow', range: 'tinselRange', num: 'tinselNum', fame: 'tinselFame', stacks: 'tinselStacks', rate: 10, stackSize: 30 },
+        nugget: { row: 'nuggetRow', range: 'nuggetRange', num: 'nuggetNum', fame: 'nuggetFame', stacks: 'nuggetStacks', rate: 75, stackSize: 60 },
+        rock:   { row: 'rockRow',   range: 'rockRange',   num: 'rockNum',   fame: 'rockFame',   stacks: 'rockStacks',   rate: 150, stackSize: 60 }
+      };
+
+      const el = (id) => rootDoc.getElementById(id);
+
+      function setMode(key, mode) {
+        const row = el(ITEMS[key].row);
+        row.classList.remove('mode-yellow', 'mode-blue', 'mode-purple');
+        row.classList.add('mode-' + mode);
+      }
+
+      function formatStackText(val, stackSize) {
+        if (val === 0) return '0 stacks';
+        const full = Math.floor(val / stackSize);
+        const rem = val % stackSize;
+        if (full === 0) return rem + '/' + stackSize;
+        if (rem === 0) return full + (full === 1 ? ' stack' : ' stacks');
+        return full + (full === 1 ? ' stack' : ' stacks') + ' + ' + rem;
+      }
+
+      function renderStackBlocks(containerId, val, stackSize) {
+        const box = el(containerId);
+        box.innerHTML = '';
+        if (val <= 0) return;
+        const full = Math.floor(val / stackSize);
+        const rem = val % stackSize;
+        const maxDisplay = 18;
+        const shownFull = Math.min(full, maxDisplay);
+        for (let i = 0; i < shownFull; i++) {
+          const b = rootDoc.createElement('span');
+          b.className = 's-block';
+          box.appendChild(b);
+        }
+        if (rem > 0 && shownFull < maxDisplay) {
+          const p = rootDoc.createElement('span');
+          p.className = 's-block partial';
+          box.appendChild(p);
+        }
+      }
+
+      function selectGoal(id) {
+        selectedGoalId = id;
+        saveSelectedGoal();
+        el('goalSelect').value = id;
+        renderLadder();
+        calc();
+      }
+
+      function renderLadder() {
+        const box = el('rankLadder');
+        box.innerHTML = '';
+        goals.forEach(goal => {
+          const vis = goalInfo(goal).vis;
+          const color = vis ? ELECTION_COLORS[vis.tier] : '#c9b98f';
+          const item = rootDoc.createElement('button');
+          item.type = 'button';
+          item.className = 'ladder-item' + (goal.id === selectedGoalId ? ' selected' : '');
+          item.style.color = color;
+          item.title = goal.name;
+          const icon = vis ? rankSvg(vis.stripes, color, vis.kind) : '<span class="ld-glyph">⭐</span>';
+          item.innerHTML = icon +
+            '<span class="ld-name">' + goal.name.replace(/</g, '&lt;') + '</span>' +
+            '<span class="ld-fame">' + Number(goal.target).toLocaleString() + '</span>';
+          item.addEventListener('click', () => selectGoal(goal.id));
+          box.appendChild(item);
+        });
+      }
+
+      function renderGoals() {
+        const select = el('goalSelect');
+        const list = el('goalList');
+        select.innerHTML = '';
+        list.innerHTML = '';
+
+        if (goals.length === 0) {
+          const emptyOpt = rootDoc.createElement('option');
+          emptyOpt.value = '';
+          emptyOpt.textContent = 'No goals set - click Edit Goals to add one';
+          select.appendChild(emptyOpt);
+          renderLadder();
+          return;
+        }
+
+        if (selectedGoalId !== '' && !goals.some(g => g.id === selectedGoalId)) {
+          selectedGoalId = goals[0].id;
+          saveSelectedGoal();
+        }
+
+        const noneOpt = rootDoc.createElement('option');
+        noneOpt.value = '';
+        noneOpt.textContent = '— No goal (no glow) —';
+        if (selectedGoalId === '') noneOpt.selected = true;
+        select.appendChild(noneOpt);
+
+        goals.forEach((goal, idx) => {
+          const opt = rootDoc.createElement('option');
+          opt.value = goal.id;
+          opt.textContent = goal.name + ' (' + Number(goal.target).toLocaleString() + ' Fame)';
+          if (goal.id === selectedGoalId) opt.selected = true;
+          select.appendChild(opt);
+
+          const item = rootDoc.createElement('div');
+          item.className = 'goal-item';
+
+          const upBtn = rootDoc.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'icon-btn';
+          upBtn.textContent = 'Up';
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => {
+            const temp = goals[idx - 1];
+            goals[idx - 1] = goals[idx];
+            goals[idx] = temp;
+            saveGoals();
+            renderGoals();
+            calc();
+          });
+
+          const downBtn = rootDoc.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'icon-btn';
+          downBtn.textContent = 'Dn';
+          downBtn.disabled = idx === goals.length - 1;
+          downBtn.addEventListener('click', () => {
+            const temp = goals[idx + 1];
+            goals[idx + 1] = goals[idx];
+            goals[idx] = temp;
+            saveGoals();
+            renderGoals();
+            calc();
+          });
+
+          const nameInput = rootDoc.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = goal.name;
+          nameInput.addEventListener('input', () => {
+            goal.name = nameInput.value.trim() || 'Unnamed Goal';
+            saveGoals();
+            opt.textContent = goal.name + ' (' + Number(goal.target).toLocaleString() + ' Fame)';
+            renderLadder();
+            calc();
+          });
+
+          const targetInput = rootDoc.createElement('input');
+          targetInput.type = 'number';
+          targetInput.min = '1';
+          targetInput.value = goal.target;
+          targetInput.addEventListener('input', () => {
+            goal.target = Math.max(1, Number(targetInput.value) || 0);
+            saveGoals();
+            opt.textContent = goal.name + ' (' + Number(goal.target).toLocaleString() + ' Fame)';
+            renderLadder();
+            calc();
+          });
+
+          const delBtn = rootDoc.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn danger';
+          delBtn.textContent = 'X';
+          delBtn.addEventListener('click', () => {
+            goals.splice(idx, 1);
+            saveGoals();
+            renderGoals();
+            calc();
+          });
+
+          item.appendChild(upBtn);
+          item.appendChild(downBtn);
+          item.appendChild(nameInput);
+          item.appendChild(targetInput);
+          item.appendChild(delBtn);
+          list.appendChild(item);
+        });
+        renderLadder();
+      }
+
+      el('goalSelect').addEventListener('change', (e) => {
+        selectGoal(e.target.value);
+      });
+
+      el('clearGoalBtn').addEventListener('click', () => {
+        selectGoal('');
+      });
+
+      el('toggleEditorBtn').addEventListener('click', () => {
+        el('editorPanel').classList.toggle('open');
+      });
+
+      el('addGoalBtn').addEventListener('click', () => {
+        const nameEl = el('newGoalName');
+        const targetEl = el('newGoalTarget');
+        const name = nameEl.value.trim();
+        const target = Number(targetEl.value);
+        if (!name || !target || target <= 0) return;
+
+        const newGoal = { id: 'g_' + Date.now(), name: name, target: target };
+        goals.push(newGoal);
+        selectedGoalId = newGoal.id;
+        saveSelectedGoal();
+        nameEl.value = '';
+        targetEl.value = '';
+        saveGoals();
+        renderGoals();
+        calc();
+      });
+
+      // Reset Defaults: restore default goals and unselect (removes the glow in Elections)
+      el('resetGoalsBtn').addEventListener('click', () => {
+        goals = DEFAULT_GOALS.map(g => ({ ...g }));
+        selectedGoalId = '';
+        saveSelectedGoal();
+        saveGoals();
+        renderGoals();
+        calc();
+      });
+
+      function clearOreInputs() {
+        Object.keys(ITEMS).forEach(key => {
+          const cfg = ITEMS[key];
+          const r = el(cfg.range);
+          const n = el(cfg.num);
+          r.max = cfg.stackSize;
+          r.value = 0;
+          n.value = 0;
+          setMode(key, 'yellow');
+        });
+      }
+
+      // Reset Ore also unselects the goal, which removes the glow in Elections
+      el('resetLootBtn').addEventListener('click', () => {
+        clearOreInputs();
+        el('cftNum').value = 0;
+        el('firstWin').checked = false;
+        el('sellToast').textContent = '';
+        el('depositToast').textContent = '';
+        selectedGoalId = '';
+        saveSelectedGoal();
+        renderGoals();
+        calc();
+      });
+
+      // Storage Vault Controls
+      el('storedFameInput').value = storedFame;
+
+      el('setStorageBtn').addEventListener('click', () => {
+        storedFame = Math.max(0, Math.floor(Number(el('storedFameInput').value) || 0));
+        el('storedFameInput').value = storedFame;
+        hideStoredFromCombined = false;
+        saveStoredFame();
+        calc();
+      });
+
+      el('storedFameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') el('setStorageBtn').click();
+      });
+
+      el('clearStorageBtn').addEventListener('click', () => {
+        storedFame = 0;
+        el('storedFameInput').value = 0;
+        el('depositToast').textContent = '';
+        hideStoredFromCombined = false;
+        saveStoredFame();
+        calc();
+      });
+
+      // Add Combined Effective Fame to Storage Button -> Resets Combined Effective Fame to 0
+      el('addEffectiveToStorageBtn').addEventListener('click', () => {
+        const tinsel = Math.max(0, Number(el('tinselNum').value) || 0);
+        const nuggets = Math.max(0, Number(el('nuggetNum').value) || 0);
+        const rocks = Math.max(0, Number(el('rockNum').value) || 0);
+        const cft = Math.max(0, Number(el('cftNum').value) || 0);
+        const mult = el('firstWin').checked ? 2 : 1;
+
+        const oreRaw = (tinsel * 10) + (nuggets * 75) + (rocks * 150);
+        const includedStored = hideStoredFromCombined ? 0 : storedFame;
+        const rawTotal = oreRaw + includedStored + cft;
+        const effectiveTotal = rawTotal * mult;
+
+        if (effectiveTotal <= 0) return;
+
+        // Add the combined effective fame into storage
+        if (hideStoredFromCombined) {
+          storedFame += effectiveTotal;
+        } else {
+          storedFame = effectiveTotal;
+        }
+
+        saveStoredFame();
+        el('storedFameInput').value = storedFame;
+
+        // Reset ore, CFT, 2x toggle, and exclude storedFame from Combined Effective Fame so it resets to 0
+        clearOreInputs();
+        el('cftNum').value = 0;
+        el('firstWin').checked = false;
+        hideStoredFromCombined = true;
+        el('sellToast').textContent = '';
+        el('depositToast').textContent = 'Added ' + effectiveTotal.toLocaleString() + ' Fame to Storage! Combined display reset to 0.';
+        calc();
+      });
+
+      // Market Sell Button
+      el('marketSellBtn').addEventListener('click', () => {
+        const tinsel = Math.max(0, Number(el('tinselNum').value) || 0);
+        const nuggets = Math.max(0, Number(el('nuggetNum').value) || 0);
+        const rocks = Math.max(0, Number(el('rockNum').value) || 0);
+        const oreSaleFame = (tinsel * 10) + (nuggets * 75) + (rocks * 150);
+        if (oreSaleFame <= 0) return;
+
+        storedFame += oreSaleFame;
+        saveStoredFame();
+        el('storedFameInput').value = storedFame;
+
+        clearOreInputs();
+        el('depositToast').textContent = '';
+        el('sellToast').textContent = 'Sold ore for +' + oreSaleFame.toLocaleString() + ' Fame! Added to Storage & cleared inventory.';
+        calc();
+      });
+
+      // Sliders & Direct Inputs
+      Object.keys(ITEMS).forEach(key => {
+        const cfg = ITEMS[key];
+        const r = el(cfg.range);
+        const n = el(cfg.num);
+
+        r.addEventListener('input', () => {
+          n.value = r.value;
+          setMode(key, 'yellow');
+          if (Number(r.value) > 0) hideStoredFromCombined = false;
+          calc();
+        });
+
+        n.addEventListener('input', () => {
+          const val = Math.max(0, Number(n.value) || 0);
+          r.max = Math.max(cfg.stackSize, val);
+          r.value = val;
+          setMode(key, 'purple');
+          if (val > 0) hideStoredFromCombined = false;
+          calc();
+        });
+      });
+
+      // Single-Stack Preset Buttons
+      rootDoc.querySelectorAll('.q-btn[data-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-target');
+          const val = Number(btn.getAttribute('data-val'));
+          const cfg = ITEMS[key];
+          const r = el(cfg.range);
+          const n = el(cfg.num);
+
+          r.max = cfg.stackSize;
+          r.value = val;
+          n.value = val;
+          setMode(key, 'yellow');
+          if (val > 0) hideStoredFromCombined = false;
+          calc();
+        });
+      });
+
+      // +1 Stack Buttons
+      rootDoc.querySelectorAll('.q-btn[data-stack]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-stack');
+          const step = Number(btn.getAttribute('data-step'));
+          const cfg = ITEMS[key];
+          const r = el(cfg.range);
+          const n = el(cfg.num);
+
+          const current = Math.max(0, Number(n.value) || 0);
+          const nextVal = current + step;
+          n.value = nextVal;
+          r.max = Math.max(cfg.stackSize, nextVal);
+          r.value = nextVal;
+          setMode(key, 'blue');
+          hideStoredFromCombined = false;
+          calc();
+        });
+      });
+
+      // -1 Stack Buttons
+      rootDoc.querySelectorAll('.q-btn[data-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-sub');
+          const step = Number(btn.getAttribute('data-step'));
+          const cfg = ITEMS[key];
+          const r = el(cfg.range);
+          const n = el(cfg.num);
+
+          const current = Math.max(0, Number(n.value) || 0);
+          const nextVal = Math.max(0, current - step);
+          n.value = nextVal;
+          if (nextVal <= cfg.stackSize) {
+            r.max = cfg.stackSize;
+            r.value = nextVal;
+            setMode(key, 'yellow');
+          } else {
+            r.max = nextVal;
+            r.value = nextVal;
+            setMode(key, 'blue');
+          }
+          calc();
+        });
+      });
+
+      el('cftNum').addEventListener('input', () => {
+        if (Number(el('cftNum').value) > 0) hideStoredFromCombined = false;
+        calc();
+      });
+      el('firstWin').addEventListener('change', () => {
+        if (el('firstWin').checked) hideStoredFromCombined = false;
+        calc();
+      });
+
+      function calc() {
+        const tinsel = Math.max(0, Number(el('tinselNum').value) || 0);
+        const nuggets = Math.max(0, Number(el('nuggetNum').value) || 0);
+        const rocks = Math.max(0, Number(el('rockNum').value) || 0);
+        const cft = Math.max(0, Number(el('cftNum').value) || 0);
+        const mult = el('firstWin').checked ? 2 : 1;
+
+        const tinselFameRaw = tinsel * 10;
+        const nuggetFameRaw = nuggets * 75;
+        const rockFameRaw = rocks * 150;
+        const oreRaw = tinselFameRaw + nuggetFameRaw + rockFameRaw;
+
+        // Per-row Fame & Stack badges
+        el('tinselFame').textContent = '+' + (tinselFameRaw * mult).toLocaleString() + ' Fame';
+        el('nuggetFame').textContent = '+' + (nuggetFameRaw * mult).toLocaleString() + ' Fame';
+        el('rockFame').textContent = '+' + (rockFameRaw * mult).toLocaleString() + ' Fame';
+        el('cftFame').textContent = '+' + (cft * mult).toLocaleString() + ' Fame';
+
+        el('tinselStacks').textContent = formatStackText(tinsel, 30);
+        el('nuggetStacks').textContent = formatStackText(nuggets, 60);
+        el('rockStacks').textContent = formatStackText(rocks, 60);
+
+        // 1. Current Fame Storage Card
+        el('storedFameDisplay').textContent = storedFame.toLocaleString();
+        el('storedFameX2').textContent = '⚡ With 2x Bonus: ' + (storedFame * 2).toLocaleString() + ' Fame';
+
+        // 2. Inventory Card
+        const totalItems = tinsel + nuggets + rocks;
+        el('invTotalItems').textContent = totalItems.toLocaleString() + (totalItems === 1 ? ' item' : ' items');
+
+        el('invTinselCount').textContent = tinsel.toLocaleString();
+        el('invTinselStacks').textContent = formatStackText(tinsel, 30);
+        el('invTinselSlot').classList.toggle('has-items', tinsel > 0);
+        renderStackBlocks('invTinselBlocks', tinsel, 30);
+
+        el('invNuggetCount').textContent = nuggets.toLocaleString();
+        el('invNuggetStacks').textContent = formatStackText(nuggets, 60);
+        el('invNuggetSlot').classList.toggle('has-items', nuggets > 0);
+        renderStackBlocks('invNuggetBlocks', nuggets, 60);
+
+        el('invRockCount').textContent = rocks.toLocaleString();
+        el('invRockStacks').textContent = formatStackText(rocks, 60);
+        el('invRockSlot').classList.toggle('has-items', rocks > 0);
+        renderStackBlocks('invRockBlocks', rocks, 60);
+
+        // 3. Market Card
+        el('mTinselQty').textContent = tinsel.toLocaleString();
+        el('mTinselVal').textContent = '+' + tinselFameRaw.toLocaleString() + ' Fame';
+
+        el('mNuggetQty').textContent = nuggets.toLocaleString();
+        el('mNuggetVal').textContent = '+' + nuggetFameRaw.toLocaleString() + ' Fame';
+
+        el('mRockQty').textContent = rocks.toLocaleString();
+        el('mRockVal').textContent = '+' + rockFameRaw.toLocaleString() + ' Fame';
+
+        el('mTotalVal').textContent = '+' + oreRaw.toLocaleString() + ' Fame';
+        el('marketSellBtn').disabled = oreRaw <= 0;
+
+        // Left Card Combined Totals
+        const includedStored = hideStoredFromCombined ? 0 : storedFame;
+        const rawTotal = oreRaw + includedStored + cft;
+        const effectiveTotal = rawTotal * mult;
+        const rockEq = (oreRaw / 150).toFixed(1);
+
+        el('rawFame').textContent = rawTotal.toLocaleString();
+        el('totalFame').textContent = effectiveTotal.toLocaleString();
+        el('rockEq').textContent = Number(rockEq).toLocaleString();
+
+        // Update Add Combined Effective Fame Button
+        const addEffBtn = el('addEffectiveToStorageBtn');
+        addEffBtn.disabled = effectiveTotal <= 0;
+        addEffBtn.textContent = effectiveTotal > 0
+          ? '📥 Add Combined Effective Fame (' + effectiveTotal.toLocaleString() + ') to Storage'
+          : '📥 Add Combined Effective Fame to Storage';
+
+        // Goal Progress uses actual total progress (storedFame if combined was just reset, otherwise effectiveTotal)
+        const progressFame = hideStoredFromCombined ? storedFame : effectiveTotal;
+        applyGoalGlow();
+
+        const panel = el('goalPanel');
+        const emblem = el('goalEmblem');
+        const activeGoal = goals.find(g => g.id === selectedGoalId);
+        if (!activeGoal || activeGoal.target <= 0) {
+          el('progressBar').style.width = '0%';
+          el('progressWrap').classList.remove('done');
+          panel.classList.remove('active');
+          emblem.style.color = '';
+          emblem.innerHTML = '<span class="emb-glyph">🎯</span>';
+          el('goalKicker').textContent = 'NO GOAL SELECTED';
+          el('goalTitle').textContent = 'Choose your rank';
+          el('goalTarget').textContent = 'Pick a rank below or from the dropdown';
+          el('goalPct').textContent = '0%';
+          el('goalText').textContent = selectedGoalId === '' ? 'No goal selected - nothing glows in Elections' : 'Add a goal to track progress';
+          return;
+        }
+
+        const goal = Number(activeGoal.target);
+        const pct = Math.min(100, (progressFame / goal) * 100);
+        const remaining = Math.max(0, goal - progressFame);
+        const rocksNeeded = Math.ceil(remaining / (150 * mult));
+
+        el('progressBar').style.width = pct + '%';
+        el('progressWrap').classList.toggle('done', remaining === 0);
+
+        // Epic goal panel: emblem, title, percent
+        const vis = goalInfo(activeGoal).vis;
+        const color = vis ? ELECTION_COLORS[vis.tier] : '#f5b942';
+        panel.classList.add('active');
+        emblem.style.color = color;
+        emblem.innerHTML = vis ? rankSvg(vis.stripes, color, vis.kind) : '<span class="emb-glyph">⭐</span>';
+        el('goalKicker').textContent = remaining === 0 ? 'GOAL REACHED' : 'CURRENT GOAL';
+        el('goalTitle').textContent = activeGoal.name;
+        el('goalTarget').textContent = 'Target: ' + goal.toLocaleString() + ' Fame';
+        el('goalPct').textContent = (pct >= 100 ? '100' : pct.toFixed(1)) + '%';
+
+        el('goalText').textContent = remaining === 0
+          ? activeGoal.name + ' reached!'
+          : 'Need ' + remaining.toLocaleString() + ' more Fame (~' + rocksNeeded.toLocaleString() + ' Gold Rocks)';
+      }
+
+      renderGoals();
+      calc();
+    }
+
+    // ---------- Tabs ----------
+    function setupTabs(rootDoc) {
+      const btns = rootDoc.querySelectorAll('.tab-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          btns.forEach(b => b.classList.toggle('active', b === btn));
+          rootDoc.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('active', p.id === target);
+          });
+        });
+      });
+    }
+
+    // ---------- Elections ----------
+    const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+
+    // Starting values taken from the in-game screenshot
+    const DEFAULT_ELECTIONS = {
+      town:     { name: 'TOWN',     locked: true,  rewards: 98300, seats: 21, leftMs: 10 * DAY + 8 * HOUR, totalMs: 14 * DAY },
+      district: { name: 'DISTRICT', locked: false, rewards: 13804, seats: 36, leftMs: 3 * DAY + 8 * HOUR,  totalMs: 7 * DAY },
+      street:   { name: 'STREET',   locked: false, rewards: 1204,  seats: 50, leftMs: 3 * DAY + 8 * HOUR,  totalMs: 3 * DAY + 12 * HOUR }
+    };
+
+    // Ranks per election (Fame thresholds match the default goals)
+    const ELECTION_RANKS = {
+      town: [
+        { name: 'Assistant Deputy', stripes: 1, kind: 'star', lit: false },
+        { name: 'Deputy', stripes: 2, kind: 'star', lit: false },
+        { name: 'Marshall', stripes: 3, kind: 'star', lit: false },
+        { name: 'Sheriff', stripes: 4, kind: 'star', lit: false }
+      ],
+      district: [
+        { name: 'Board Member', kind: 'chev', stripes: 1, fame: 300000, lit: true },
+        { name: 'Constable', kind: 'chev', stripes: 2, fame: 300000, lit: true },
+        { name: 'Councillor', kind: 'chev', stripes: 3, fame: 800000, lit: false },
+        { name: 'Governor', kind: 'chev', stripes: 4, fame: 1500000, lit: false }
+      ],
+      street: [
+        { name: 'Ranger', kind: 'bars', stripes: 1, fame: 20000, lit: true },
+        { name: 'Chief Ranger', kind: 'bars', stripes: 2, fame: 30000, lit: true },
+        { name: 'Speaker', kind: 'bars', stripes: 3, fame: 40000, lit: true },
+        { name: 'Director', kind: 'bars', stripes: 4, fame: 75000, lit: true }
+      ]
+    };
+    const ELECTION_LEVELS = { town: 45, district: 25, street: 15 };
+    const ELECTION_COLORS = { town: '#f5b942', district: '#8fb3e8', street: '#e8924a' };
+    const ELECTION_ORDER = ['town', 'district', 'street'];
+
+    function buildElectionState() {
+      const now = Date.now();
+      const state = {};
+      ELECTION_ORDER.forEach(k => {
+        const d = DEFAULT_ELECTIONS[k];
+        state[k] = { rewards: d.rewards, seats: d.seats, totalMs: d.totalMs, endsAt: now + d.leftMs, locked: d.locked };
+      });
+      return state;
+    }
+
+    function loadElections() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('dinoStormElections'));
+        if (saved && ELECTION_ORDER.every(k => saved[k] && isFinite(saved[k].endsAt))) return saved;
+      } catch (e) {}
+      return buildElectionState();
+    }
+
+    // Keep the seconds identical on every countdown: align District and Street to Town's
+    // second (each keeps its own days/hours/minutes, shifted at most 30s to the nearest match)
+    function syncElectionSeconds(baseKey) {
+      baseKey = baseKey || 'town';
+      const base = elections[baseKey].endsAt;
+      ELECTION_ORDER.forEach(k => {
+        if (k === baseKey) return;
+        const diff = elections[k].endsAt - base;
+        elections[k].endsAt = base + Math.round(diff / MIN) * MIN;
+      });
+    }
+
+    let elections = loadElections();
+    syncElectionSeconds();
+    function saveElections(baseKey) {
+      syncElectionSeconds(baseKey);
+      try { localStorage.setItem('dinoStormElections', JSON.stringify(elections)); } catch (e) {}
+    }
+
+    function fmtLeft(ms) {
+      if (ms <= 0) return 'Ended';
+      const s = Math.floor(ms / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      if (d > 0) return d + 'd ' + h + 'h ' + pad(m) + 'm ' + pad(sec) + 's left';
+      if (h > 0) return h + 'h ' + pad(m) + 'm ' + pad(sec) + 's left';
+      return m + 'm ' + pad(sec) + 's left';
+    }
+
+    function fmtTotal(ms) {
+      const d = Math.floor(ms / DAY);
+      const h = Math.round((ms % DAY) / HOUR);
+      return d + ' d ' + h + ' hr';
+    }
+
+    function starPoints(cx, cy, ro, ri) {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? ro : ri;
+        pts.push((cx + r * Math.cos(ang)).toFixed(1) + ',' + (cy + r * Math.sin(ang)).toFixed(1));
+      }
+      return pts.join(' ');
+    }
+
+    function rankSvg(stripes, color, kind) {
+      if (kind === 'star') {
+        // Town ranks: big gold star with wings and small stars underneath
+        let out = '<path d="M2 13 Q9 21 16 17" stroke="' + color + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+                  '<path d="M38 13 Q31 21 24 17" stroke="' + color + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+                  '<polygon points="' + starPoints(20, 14, 11.5, 5) + '" fill="' + color + '"/>';
+        for (let i = 0; i < stripes; i++) {
+          const cx = 20 + (i - (stripes - 1) / 2) * 8.5;
+          out += '<polygon points="' + starPoints(cx, 32.5, 4.4, 1.9) + '" fill="' + color + '"/>';
+        }
+        return '<svg viewBox="0 0 40 40" aria-hidden="true">' + out + '</svg>';
+      }
+      if (kind === 'bars') {
+        // Street ranks: gold star on top, stacked bars below
+        let out = '<polygon points="' + starPoints(20, 9.5, 9.5, 4) + '" fill="' + color + '"/>';
+        for (let i = 0; i < stripes; i++) {
+          out += '<rect x="8" y="' + (22 + i * 4.2) + '" width="24" height="3" rx="1" fill="' + color + '" stroke="#1a1209" stroke-width="0.7"/>';
+        }
+        return '<svg viewBox="0 0 40 40" aria-hidden="true">' + out + '</svg>';
+      }
+      if (kind === 'chev') {
+        // District ranks: star on top, chevrons below
+        let out = '<polygon points="' + starPoints(20, 9, 9, 3.8) + '" fill="' + color + '"/>';
+        for (let i = 0; i < stripes; i++) {
+          const y = 19 + i * 4.4;
+          out += '<polygon points="8,' + (y + 5) + ' 20,' + y + ' 32,' + (y + 5) + ' 32,' + (y + 8) + ' 20,' + (y + 3) + ' 8,' + (y + 8) + '" fill="' + color + '" stroke="#0e1522" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 40 40" aria-hidden="true">' + out + '</svg>';
+      }
+      let paths = '';
+      for (let i = 0; i < stripes; i++) {
+        const y = 28 - i * 7;
+        paths += '<path d="M6 ' + y + ' L20 ' + (y - 8) + ' L34 ' + y + ' L34 ' + (y - 4) + ' L20 ' + (y - 12) + ' L6 ' + (y - 4) + ' Z" fill="' + color + '"/>';
+      }
+      return '<svg viewBox="0 0 40 40" aria-hidden="true">' + paths + '</svg>';
+    }
+
+    function setupElections(rootDoc) {
+      const el = (id) => rootDoc.getElementById(id);
+      const cardsBox = el('electionCards');
+      const grid = el('electionEditorGrid');
+      glowDocs.add(rootDoc);
+
+      function renderCards() {
+        cardsBox.innerHTML = '';
+        ELECTION_ORDER.forEach(k => {
+          const e = elections[k];
+          const def = DEFAULT_ELECTIONS[k];
+          const color = ELECTION_COLORS[k];
+
+          const ranksHtml = ELECTION_RANKS[k].map((r, idx) => {
+            if (r.badge) {
+              return '<div class="rank-chip"><div class="lvl-badge">' + r.badge + '</div>' +
+                     '<span class="rk-lock">🔒</span><span class="rk-name">' + r.name + '</span></div>';
+            }
+            const dim = ' dim';
+            const fame = r.fame ? '<span class="rk-fame">' + r.fame.toLocaleString() + '</span>' : '';
+            const lock = r.locked ? '<span class="rk-lock">🔒</span>' : '';
+            return '<div class="rank-chip' + dim + '" data-rank="' + k + ':' + idx + '" title="' + r.name + '" style="color:' + color + '">' + rankSvg(r.stripes, color, r.kind) + lock +
+                   '<span class="rk-name">' + r.name + '</span>' + fame + '</div>';
+          }).join('');
+
+          const levelHtml = '<div class="rank-chip lvl-chip"><div class="lvl-badge">' + ELECTION_LEVELS[k] + '</div>' +
+            (e.locked ? '<span class="rk-lock">🔒</span>' : '<span class="rk-lock" style="visibility:hidden">🔒</span>') +
+            '<span class="rk-name">Level ' + ELECTION_LEVELS[k] + '</span></div>';
+
+          const card = rootDoc.createElement('div');
+          card.className = 'elect-card t-' + k + (e.locked ? ' locked' : '');
+          card.id = 'electCard_' + k;
+          card.innerHTML =
+            '<div class="elect-row">' +
+              '<div class="elect-name">' + '<span>' + def.name + '</span></div>' +
+              '<div class="elect-ranks">' + levelHtml + ranksHtml + '</div>' +
+              '<div class="elect-stat"><div class="num">🏅 ' + Number(e.rewards).toLocaleString() + '</div><div class="lbl">Total Rewards</div></div>' +
+              '<div class="elect-stat"><div class="num">🪑 ' + Number(e.seats).toLocaleString() + '</div><div class="lbl">Available Seats</div></div>' +
+            '</div>' +
+            '<div class="elect-timer">' +
+              '<span class="left" id="eLeft_' + k + '">--</span>' +
+              '<div class="elect-track"><div class="elect-fill" id="eFill_' + k + '"></div><div class="elect-tick"></div></div>' +
+              '<span class="total">' + fmtTotal(e.totalMs) + '</span>' +
+            '</div>';
+          cardsBox.appendChild(card);
+        });
+        tick();
+        applyGoalGlow();
+      }
+
+      function tick() {
+        const now = Date.now();
+        ELECTION_ORDER.forEach(k => {
+          const e = elections[k];
+          const left = e.endsAt - now;
+          const leftEl = el('eLeft_' + k);
+          const fillEl = el('eFill_' + k);
+          const card = el('electCard_' + k);
+          if (!leftEl || !fillEl) return;
+          leftEl.textContent = fmtLeft(left);
+          const elapsed = Math.min(1, Math.max(0, 1 - left / e.totalMs));
+          fillEl.style.width = (elapsed * 100).toFixed(2) + '%';
+          if (card) card.classList.toggle('ended', left <= 0);
+        });
+      }
+
+      function renderEditor() {
+        grid.innerHTML = '';
+        ELECTION_ORDER.forEach(k => {
+          const e = elections[k];
+          const left = Math.max(0, e.endsAt - Date.now());
+          const ld = Math.floor(left / DAY);
+          const lh = Math.floor((left % DAY) / HOUR);
+          const lm = Math.floor((left % HOUR) / MIN);
+          const ls = Math.floor((left % MIN) / 1000);
+          const td = Math.floor(e.totalMs / DAY);
+          const th = Math.round((e.totalMs % DAY) / HOUR);
+
+          const box = rootDoc.createElement('div');
+          box.className = 'ed-box';
+          box.innerHTML =
+            '<h3>' + DEFAULT_ELECTIONS[k].name + '</h3>' +
+            '<div class="ed-line"><span>Time left</span><span class="ed-inline">' +
+              '<input type="number" min="0" data-f="ld" value="' + ld + '" title="days"> d ' +
+              '<input type="number" min="0" max="23" data-f="lh" value="' + lh + '" title="hours"> h ' +
+              '<input type="number" min="0" max="59" data-f="lm" value="' + lm + '" title="minutes"> m ' +
+              '<input type="number" min="0" max="59" data-f="ls" value="' + ls + '" title="seconds"> s</span></div>' +
+            '<div class="ed-line"><span>Total length</span><span class="ed-inline">' +
+              '<input type="number" min="0" data-f="td" value="' + td + '" title="days"> d ' +
+              '<input type="number" min="0" max="23" data-f="th" value="' + th + '" title="hours"> h</span></div>' +
+            '<div class="ed-line"><span>Total rewards</span><input type="number" min="0" data-f="rewards" value="' + e.rewards + '"></div>' +
+            '<div class="ed-line"><span>Available seats</span><input type="number" min="0" data-f="seats" value="' + e.seats + '"></div>' +
+            '<div class="ed-line"><span>Locked</span><input type="checkbox" data-f="locked"' + (e.locked ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:var(--gold);"></div>' +
+            '<button type="button" class="primary" data-apply="' + k + '" style="width:100%;">Apply</button>';
+          grid.appendChild(box);
+
+          box.querySelector('[data-apply]').addEventListener('click', () => {
+            const num = (f) => Math.max(0, Number(box.querySelector('[data-f="' + f + '"]').value) || 0);
+            const newLeft = num('ld') * DAY + num('lh') * HOUR + num('lm') * MIN + num('ls') * 1000;
+            const newTotal = Math.max(HOUR, num('td') * DAY + num('th') * HOUR);
+            e.endsAt = Date.now() + newLeft;
+            e.totalMs = Math.max(newTotal, newLeft);
+            e.rewards = num('rewards');
+            e.seats = num('seats');
+            e.locked = box.querySelector('[data-f="locked"]').checked;
+            saveElections(k);   // the election you edited sets the shared seconds
+            renderCards();
+            renderEditor();
+          });
+        });
+      }
+
+      el('editElectionsBtn').addEventListener('click', () => {
+        const ed = el('electionEditor');
+        ed.classList.toggle('open');
+        if (ed.classList.contains('open')) renderEditor();
+      });
+
+      el('resetElectionsBtn').addEventListener('click', () => {
+        elections = buildElectionState();
+        saveElections();
+        renderCards();
+        if (el('electionEditor').classList.contains('open')) renderEditor();
+      });
+
+      function renderOwnedChecklist() {
+        const og = el('ownedGrid');
+        og.innerHTML = '';
+        ELECTION_ORDER.forEach(k => {
+          const group = rootDoc.createElement('div');
+          group.className = 'own-group';
+          const h = rootDoc.createElement('h3');
+          h.textContent = DEFAULT_ELECTIONS[k].name;
+          h.style.color = ELECTION_COLORS[k];
+          group.appendChild(h);
+          // Highest rank first in the checklist (keys keep their original index)
+          ELECTION_RANKS[k].map((r, idx) => ({ r, idx })).reverse().forEach(({ r, idx }) => {
+            const key = k + ':' + idx;
+            const label = rootDoc.createElement('label');
+            label.className = 'own-item';
+            label.innerHTML = '<input type="checkbox" class="own-check" data-rank="' + key + '">' +
+              rankSvg(r.stripes, ELECTION_COLORS[k], r.kind) +
+              '<span>' + r.name + '</span>' +
+              (r.fame ? '<span class="own-fame">' + r.fame.toLocaleString() + '</span>' : '');
+            label.querySelector('input').addEventListener('change', (ev) => {
+              if (ev.target.checked) ownedRanks.add(key); else ownedRanks.delete(key);
+              saveOwnedRanks();
+              applyGoalGlow();
+            });
+            group.appendChild(label);
+          });
+          og.appendChild(group);
+        });
+      }
+
+      el('ownedAllBtn').addEventListener('click', () => {
+        ELECTION_ORDER.forEach(k => ELECTION_RANKS[k].forEach((r, idx) => ownedRanks.add(k + ':' + idx)));
+        saveOwnedRanks();
+        applyGoalGlow();
+      });
+      el('ownedClearBtn').addEventListener('click', () => {
+        ownedRanks.clear();
+        saveOwnedRanks();
+        applyGoalGlow();
+      });
+
+      renderOwnedChecklist();
+      renderCards();
+      if (el('electionEditor').classList.contains('open')) renderEditor();
+
+      // Real-time ticking (stops by itself when its window is closed)
+      const timer = setInterval(() => {
+        if (!rootDoc.defaultView || rootDoc.defaultView.closed) { clearInterval(timer); return; }
+        tick();
+      }, 1000);
+    }
+
+    // Initialize in main document
+    setupTabs(document);
+    setupElections(document);
+    setupCalculatorLogic(document);
+
+    // Popout Handler: Document PiP (no URL bar, page-sized) with clean window fallback
+    document.getElementById('popoutBtn').addEventListener('click', async () => {
+      const shell = document.getElementById('appShell');
+      const rect = shell.getBoundingClientRect();
+      const targetW = Math.min(Math.ceil(rect.width) + 40, window.screen.availWidth - 40);
+      const targetH = Math.min(Math.ceil(rect.height) + 40, window.screen.availHeight - 40);
+
+      if ('documentPictureInPicture' in window) {
+        try {
+          const pipWindow = await window.documentPictureInPicture.requestWindow({
+            width: targetW,
+            height: targetH
+          });
+
+          // Copy styles into PiP window
+          document.querySelectorAll('style').forEach(styleEl => {
+            pipWindow.document.head.appendChild(styleEl.cloneNode(true));
+          });
+          pipWindow.document.title = document.title;
+
+          // Clone layout and hide popout button inside popped-out view
+          const clonedShell = shell.cloneNode(true);
+          const innerPopBtn = clonedShell.querySelector('#popoutBtn');
+          if (innerPopBtn) innerPopBtn.remove();
+          pipWindow.document.body.appendChild(clonedShell);
+
+          setupTabs(pipWindow.document);
+          setupElections(pipWindow.document);
+          setupCalculatorLogic(pipWindow.document);
+          return;
+        } catch (err) {
+          // Fall through to window.open if PiP is blocked
+        }
+      }
+
+      // Fallback clean popup window sized to page content (not monitor fullscreen)
+      const left = Math.max(0, Math.round((window.screen.availWidth - targetW) / 2));
+      const top = Math.max(0, Math.round((window.screen.availHeight - targetH) / 2));
+      const features = `popup=yes,width=${targetW},height=${targetH},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`;
+
+      const popup = window.open('', 'DinoStormFamePopout', features);
+      if (popup) {
+        popup.document.open();
+        popup.document.write(document.documentElement.outerHTML);
+        popup.document.close();
+        popup.addEventListener('load', () => {
+          const innerPopBtn = popup.document.getElementById('popoutBtn');
+          if (innerPopBtn) innerPopBtn.style.display = 'none';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
