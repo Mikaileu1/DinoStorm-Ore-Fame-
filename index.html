@@ -12,16 +12,16 @@
       --gold: #f5b942;
       --gold-dim: #b58324;
       --blue: #3b82f6;
-      --blue-bg: rgba(59, 130, 246, 0.14);
+      --blue-bg: rgba(59, 130, 246, 0.16);
       --purple: #a855f7;
-      --purple-bg: rgba(168, 85, 247, 0.14);
-      --yellow-bg: rgba(245, 185, 66, 0.12);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
+      --purple-bg: rgba(168, 85, 247, 0.16);
+      --pink: #ec4899;
+      --pink-bg: rgba(236, 72, 153, 0.16);
       --text: #f3ede2;
       --muted: #a69985;
       --accent: #3d8b5e;
-      --danger: #b8443d;
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.18);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -33,100 +33,96 @@
       border: 2px solid var(--border); border-radius: 14px; padding: 22px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.6);
     }
-    .credit-header {
+    .credits-top {
       display: flex; justify-content: center; align-items: center; gap: 8px;
-      font-size: 0.85rem; color: var(--muted);
-      padding-bottom: 12px; margin-bottom: 14px;
-      border-bottom: 1px solid #332a1f;
+      margin-bottom: 12px; padding: 7px 14px; border-radius: 99px;
+      background: rgba(88, 101, 242, 0.14); border: 1px solid rgba(88, 101, 242, 0.45);
+      font-size: 0.85rem; color: var(--text); width: fit-content; margin-left: auto; margin-right: auto;
     }
-    .credit-header strong { color: var(--text); }
+    .credits-top strong { color: var(--gold); }
     .discord-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(88, 101, 242, 0.16); border: 1px solid rgba(88, 101, 242, 0.45);
-      color: #c7d0ff; padding: 3px 10px; border-radius: 99px; font-weight: 600; font-size: 0.82rem;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(88, 101, 242, 0.25); color: #cdd3ff;
+      padding: 2px 9px; border-radius: 99px; font-weight: 600; font-size: 0.8rem;
     }
-    .discord-icon { width: 15px; height: 15px; fill: #5865F2; flex-shrink: 0; }
+    .discord-pill svg { width: 15px; height: 15px; fill: #7289da; flex-shrink: 0; }
 
-    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--gold); text-align: center; }
-    .sub { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    h1 { margin: 0 0 4px; font-size: 1.38rem; color: var(--gold); text-align: center; }
+    .sub { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
 
     .legend {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-      margin-bottom: 16px; padding: 8px 10px; border-radius: 10px;
-      background: #120f0c; border: 1px solid #332a1f; font-size: 0.78rem;
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 16px; font-size: 0.76rem;
     }
-    .legend-item {
+    .leg-item {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 8px; border-radius: 6px; font-weight: 600;
+      padding: 4px 10px; border-radius: 99px; font-weight: 600;
     }
-    .leg-yellow { background: var(--yellow-bg); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .leg-blue   { background: var(--blue-bg); color: #7db0ff; border: 1px solid var(--blue); }
-    .leg-purple { background: var(--purple-bg); color: #d59fff; border: 1px solid var(--purple); }
+    .leg-yellow { background: rgba(245, 185, 66, 0.15); color: var(--gold); border: 1px solid var(--gold-dim); }
+    .leg-blue   { background: var(--blue-bg); color: #7dd3fc; border: 1px solid var(--blue); }
+    .leg-purple { background: var(--purple-bg); color: #d8b4fe; border: 1px solid var(--purple); }
 
     .row {
-      background: rgba(0,0,0,0.28); border: 1.5px solid var(--border);
+      background: rgba(0,0,0,0.25); border: 1.5px solid var(--border);
       border-radius: 10px; padding: 12px; margin-bottom: 12px;
       transition: border-color 0.2s, background 0.2s;
     }
-    .row.mode-yellow { border-color: var(--gold-dim); background: rgba(245, 185, 66, 0.05); }
-    .row.mode-blue   { border-color: var(--blue); background: rgba(59, 130, 246, 0.07); }
-    .row.mode-purple { border-color: var(--purple); background: rgba(168, 85, 247, 0.07); }
+    .row.mode-yellow { border-color: var(--gold-dim); }
+    .row.mode-blue   { border-color: var(--blue); background: rgba(59, 130, 246, 0.06); }
+    .row.mode-purple { border-color: var(--purple); background: rgba(168, 85, 247, 0.06); }
+    .row.mode-pink   { border-color: var(--pink); background: rgba(236, 72, 153, 0.06); }
 
-    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .label-group { display: flex; align-items: center; gap: 6px; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
     .label { font-weight: 700; font-size: 0.95rem; }
-    .unit-note { font-size: 0.78rem; color: var(--muted); }
+    .label small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
     .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .mode-pill {
-      font-size: 0.74rem; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    .mode-badge {
+      font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-    .mode-pill.yellow { background: var(--yellow-bg); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .mode-pill.blue   { background: var(--blue-bg); color: #7db0ff; border: 1px solid var(--blue); }
-    .mode-pill.purple { background: var(--purple-bg); color: #d59fff; border: 1px solid var(--purple); }
+    .badge-yellow { background: rgba(245, 185, 66, 0.18); color: var(--gold); border: 1px solid var(--gold-dim); }
+    .badge-blue   { background: var(--blue-bg); color: #7dd3fc; border: 1px solid var(--blue); }
+    .badge-purple { background: var(--purple-bg); color: #d8b4fe; border: 1px solid var(--purple); }
+    .badge-pink   { background: var(--pink-bg); color: #f9a8d4; border: 1px solid var(--pink); }
 
     .stack-badge {
-      font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
-      background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5);
+      font-size: 0.76rem; font-weight: 700; color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid #475569;
+      padding: 2px 8px; border-radius: 99px;
     }
     .fame-badge {
-      font-size: 0.8rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
-      background: rgba(61, 139, 94, 0.18); color: #6ee7a8; border: 1px solid rgba(61, 139, 94, 0.45);
+      font-size: 0.8rem; font-weight: 700; color: #6ee7b7;
+      background: rgba(61, 139, 94, 0.22); border: 1px solid #3d8b5e;
+      padding: 2px 9px; border-radius: 99px;
     }
 
     .controls { display: flex; gap: 12px; align-items: center; }
-    input[type="range"] { flex: 1; cursor: pointer; accent-color: var(--gold); }
-    .row.mode-yellow input[type="range"] { accent-color: var(--gold); }
+    input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
     .row.mode-blue input[type="range"]   { accent-color: var(--blue); }
     .row.mode-purple input[type="range"] { accent-color: var(--purple); }
 
     input[type="number"], input[type="text"], select {
       padding: 7px 9px; border-radius: 6px; border: 1.5px solid var(--gold-dim);
-      background: #120f0c; color: var(--text); font-size: 0.9rem; transition: border-color 0.2s;
+      background: #120f0c; color: var(--text); font-size: 0.9rem;
     }
-    input[type="number"] { width: 112px; font-weight: 700; text-align: right; }
-    .row.mode-yellow input[type="number"] { border-color: var(--gold); color: var(--gold); }
+    input[type="number"] { width: 110px; font-weight: 700; text-align: right; }
     .row.mode-blue input[type="number"]   { border-color: var(--blue); color: #93c5fd; }
-    .row.mode-purple input[type="number"] { border-color: var(--purple); color: #e2b8ff; }
+    .row.mode-purple input[type="number"] { border-color: var(--purple); color: #e9d5ff; }
+    .row.mode-pink input[type="number"]   { border-color: var(--pink); color: #fbcfe8; }
 
-    .quick-btns { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
+    .quick-btns { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
     .quick-btn {
-      padding: 4px 9px; font-size: 0.78rem; border-radius: 5px;
-      background: #1a1612; border: 1px solid #3a3023; color: var(--muted);
+      padding: 4px 10px; font-size: 0.78rem; background: #1a1511;
+      border: 1px solid #3c3022; color: var(--muted); border-radius: 5px;
+      cursor: pointer; font-weight: 600;
     }
     .quick-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .quick-btn.yellow-btn {
-      border-color: var(--gold-dim); color: var(--gold); background: rgba(245, 185, 66, 0.1);
-    }
-    .quick-btn.yellow-btn:hover { background: var(--gold); color: #161310; }
-    .quick-btn.stack-btn {
-      border-color: var(--blue); color: #93c5fd; background: var(--blue-bg); font-weight: 700;
-    }
-    .quick-btn.stack-btn:hover { background: var(--blue); color: #ffffff; }
-    .quick-btn.minus-stack-btn {
-      border-color: var(--red); color: #fca5a5; background: var(--red-bg); font-weight: 700;
-    }
-    .quick-btn.minus-stack-btn:hover { background: var(--red); color: #ffffff; }
+    .quick-btn.yellow-btn { border-color: var(--gold-dim); color: var(--gold); background: rgba(245, 185, 66, 0.1); }
+    .quick-btn.blue-btn   { border-color: var(--blue); color: #93c5fd; background: var(--blue-bg); }
+    .quick-btn.blue-btn:hover { background: rgba(59, 130, 246, 0.28); color: #ffffff; }
+    .quick-btn.red-btn    { border-color: var(--danger); color: #fca5a5; background: var(--danger-bg); }
+    .quick-btn.red-btn:hover { background: rgba(220, 38, 38, 0.34); color: #ffffff; border-color: #ef4444; }
 
     .toggle-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -154,7 +150,7 @@
     button:disabled { opacity: 0.35; cursor: not-allowed; }
     button.primary { background: var(--gold); color: #161310; border-color: var(--gold); }
     button.primary:hover { opacity: 0.9; color: #161310; }
-    button.danger:hover { border-color: var(--danger); color: var(--danger); }
+    button.danger:hover { border-color: var(--danger); color: #fca5a5; }
     .progress-wrap { margin-top: 10px; background: #262018; height: 10px; border-radius: 99px; overflow: hidden; }
     .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
     .goal-text { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
@@ -169,7 +165,7 @@
       background: #1a1612; padding: 6px; border-radius: 8px; border: 1px solid #332a1f;
     }
     .goal-item input[type="text"] { flex: 1; min-width: 0; border-color: #3a3023; }
-    .goal-item input[type="number"] { width: 105px; border-color: #3a3023; color: var(--text); }
+    .goal-item input[type="number"] { width: 105px; border-color: #3a3023; }
     .icon-btn { padding: 6px 8px; font-size: 0.78rem; line-height: 1; }
     .add-goal-form { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .add-goal-form input[type="text"] { flex: 1; min-width: 160px; }
@@ -177,10 +173,10 @@
 </head>
 <body>
   <div class="container">
-    <div class="credit-header">
+    <div class="credits-top">
       <span>By <strong>mikail</strong></span>
       <span class="discord-pill">
-        <svg class="discord-icon" viewBox="0 0 127.14 96.36" aria-hidden="true">
+        <svg viewBox="0 0 127.14 96.36" aria-hidden="true">
           <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
         </svg>
         lightuponlight99
@@ -191,20 +187,16 @@
     <div class="sub">1 Gold Rock = 2 Gold Nuggets = 15 Gold Tinsel (150 Fame)</div>
 
     <div class="legend">
-      <span class="legend-item leg-yellow">&#127898; Single Max (30 / 60)</span>
-      <span class="legend-item leg-blue">&#128230; Stack Mode (+Stack)</span>
-      <span class="legend-item leg-purple">&#9000; Custom Typed</span>
+      <span class="leg-item leg-yellow">🎚️ Single Max (30 / 60)</span>
+      <span class="leg-item leg-blue">📦 Stack Mode (+Stack)</span>
+      <span class="leg-item leg-purple">⌨️ Custom Typed</span>
     </div>
 
-    <!-- Gold Tinsel -->
     <div class="row mode-yellow" id="tinselRow">
       <div class="row-top">
-        <div class="label-group">
-          <span class="label">Gold Tinsel</span>
-          <span class="unit-note">(1 = 10 Fame)</span>
-        </div>
+        <span class="label">Gold Tinsel <small>(1 = 10 Fame)</small></span>
         <div class="badges">
-          <span class="mode-pill yellow" id="tinselMode">&#127898; 30 Max</span>
+          <span class="mode-badge badge-yellow" id="tinselModeBadge">🎚️ 30 Max</span>
           <span class="stack-badge" id="tinselStacks">0 stacks</span>
           <span class="fame-badge" id="tinselFame">+0 Fame</span>
         </div>
@@ -214,24 +206,20 @@
         <input type="number" id="tinselNum" min="0" value="0" />
       </div>
       <div class="quick-btns">
-        <button type="button" class="quick-btn" data-item="tinsel" data-action="single" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-item="tinsel" data-action="single" data-val="10">10</button>
-        <button type="button" class="quick-btn" data-item="tinsel" data-action="single" data-val="15">15</button>
-        <button type="button" class="quick-btn yellow-btn" data-item="tinsel" data-action="single" data-val="30">&#127898; Max (30)</button>
-        <button type="button" class="quick-btn stack-btn" data-item="tinsel" data-action="add-stack">&#128230; +1 Stack (30x)</button>
-        <button type="button" class="quick-btn minus-stack-btn" data-item="tinsel" data-action="sub-stack">&#128230; -1 Stack</button>
+        <button type="button" class="quick-btn" data-target="tinsel" data-val="0">0</button>
+        <button type="button" class="quick-btn" data-target="tinsel" data-val="10">10</button>
+        <button type="button" class="quick-btn" data-target="tinsel" data-val="15">15</button>
+        <button type="button" class="quick-btn yellow-btn" data-target="tinsel" data-val="30">🎚️ Max (30)</button>
+        <button type="button" class="quick-btn blue-btn" data-add-target="tinsel" data-add="30">📦 +1 Stack (30x)</button>
+        <button type="button" class="quick-btn red-btn" data-sub-target="tinsel" data-sub="30">📦 -1 Stack</button>
       </div>
     </div>
 
-    <!-- Gold Nuggets -->
     <div class="row mode-yellow" id="nuggetRow">
       <div class="row-top">
-        <div class="label-group">
-          <span class="label">Gold Nuggets</span>
-          <span class="unit-note">(1 = 75 Fame)</span>
-        </div>
+        <span class="label">Gold Nuggets <small>(1 = 75 Fame)</small></span>
         <div class="badges">
-          <span class="mode-pill yellow" id="nuggetMode">&#127898; 60 Max</span>
+          <span class="mode-badge badge-yellow" id="nuggetModeBadge">🎚️ 60 Max</span>
           <span class="stack-badge" id="nuggetStacks">0 stacks</span>
           <span class="fame-badge" id="nuggetFame">+0 Fame</span>
         </div>
@@ -241,24 +229,20 @@
         <input type="number" id="nuggetNum" min="0" value="0" />
       </div>
       <div class="quick-btns">
-        <button type="button" class="quick-btn" data-item="nugget" data-action="single" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-item="nugget" data-action="single" data-val="15">15</button>
-        <button type="button" class="quick-btn" data-item="nugget" data-action="single" data-val="30">30</button>
-        <button type="button" class="quick-btn yellow-btn" data-item="nugget" data-action="single" data-val="60">&#127898; Max (60)</button>
-        <button type="button" class="quick-btn stack-btn" data-item="nugget" data-action="add-stack">&#128230; +1 Stack (60x)</button>
-        <button type="button" class="quick-btn minus-stack-btn" data-item="nugget" data-action="sub-stack">&#128230; -1 Stack</button>
+        <button type="button" class="quick-btn" data-target="nugget" data-val="0">0</button>
+        <button type="button" class="quick-btn" data-target="nugget" data-val="15">15</button>
+        <button type="button" class="quick-btn" data-target="nugget" data-val="30">30</button>
+        <button type="button" class="quick-btn yellow-btn" data-target="nugget" data-val="60">🎚️ Max (60)</button>
+        <button type="button" class="quick-btn blue-btn" data-add-target="nugget" data-add="60">📦 +1 Stack (60x)</button>
+        <button type="button" class="quick-btn red-btn" data-sub-target="nugget" data-sub="60">📦 -1 Stack</button>
       </div>
     </div>
 
-    <!-- Gold Rocks -->
     <div class="row mode-yellow" id="rockRow">
       <div class="row-top">
-        <div class="label-group">
-          <span class="label">Gold Rocks</span>
-          <span class="unit-note">(1 = 150 Fame)</span>
-        </div>
+        <span class="label">Gold Rocks <small>(1 = 150 Fame)</small></span>
         <div class="badges">
-          <span class="mode-pill yellow" id="rockMode">&#127898; 60 Max</span>
+          <span class="mode-badge badge-yellow" id="rockModeBadge">🎚️ 60 Max</span>
           <span class="stack-badge" id="rockStacks">0 stacks</span>
           <span class="fame-badge" id="rockFame">+0 Fame</span>
         </div>
@@ -268,29 +252,38 @@
         <input type="number" id="rockNum" min="0" value="0" />
       </div>
       <div class="quick-btns">
-        <button type="button" class="quick-btn" data-item="rock" data-action="single" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-item="rock" data-action="single" data-val="15">15</button>
-        <button type="button" class="quick-btn" data-item="rock" data-action="single" data-val="30">30</button>
-        <button type="button" class="quick-btn yellow-btn" data-item="rock" data-action="single" data-val="60">&#127898; Max (60)</button>
-        <button type="button" class="quick-btn stack-btn" data-item="rock" data-action="add-stack">&#128230; +1 Stack (60x)</button>
-        <button type="button" class="quick-btn minus-stack-btn" data-item="rock" data-action="sub-stack">&#128230; -1 Stack</button>
+        <button type="button" class="quick-btn" data-target="rock" data-val="0">0</button>
+        <button type="button" class="quick-btn" data-target="rock" data-val="15">15</button>
+        <button type="button" class="quick-btn" data-target="rock" data-val="30">30</button>
+        <button type="button" class="quick-btn yellow-btn" data-target="rock" data-val="60">🎚️ Max (60)</button>
+        <button type="button" class="quick-btn blue-btn" data-add-target="rock" data-add="60">📦 +1 Stack (60x)</button>
+        <button type="button" class="quick-btn red-btn" data-sub-target="rock" data-sub="60">📦 -1 Stack</button>
       </div>
     </div>
 
-    <!-- Current Fame -->
-    <div class="row mode-purple" id="extraRow">
+    <div class="row mode-purple">
       <div class="row-top">
-        <div class="label-group">
-          <span class="label">Your Current Fame</span>
-          <span class="unit-note">(Raw Fame)</span>
-        </div>
+        <span class="label">Your Current Fame <small>(Raw Fame)</small></span>
         <div class="badges">
-          <span class="mode-pill purple">&#9000; Custom Typed</span>
+          <span class="mode-badge badge-purple">⌨️ Custom Typed</span>
           <span class="fame-badge" id="extraFame">+0 Fame</span>
         </div>
       </div>
       <div class="controls">
         <input type="number" id="extraNum" min="0" value="0" style="width: 100%;" placeholder="Type your current Fame..." />
+      </div>
+    </div>
+
+    <div class="row mode-pink">
+      <div class="row-top">
+        <span class="label">Combat Fame Time <small>(Fame to be earned)</small></span>
+        <div class="badges">
+          <span class="mode-badge badge-pink">🔄 Combat Pool</span>
+          <span class="fame-badge" id="combatFame">+0 Fame</span>
+        </div>
+      </div>
+      <div class="controls">
+        <input type="number" id="combatNum" min="0" value="0" style="width: 100%;" placeholder="Type Fame to be earned from Combat Fame Time..." />
       </div>
     </div>
 
@@ -343,11 +336,15 @@
       { id: 'g7', name: 'District 4 - Governor / Cyber Dinos', target: 1500000 }
     ];
 
-    const STORAGE_KEY = 'dinoStormGoals_v2';
+    const ITEM_CONFIG = {
+      tinsel: { stackSize: 30, baseMax: 30 },
+      nugget: { stackSize: 60, baseMax: 60 },
+      rock:   { stackSize: 60, baseMax: 60 }
+    };
 
     function loadGoals() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const saved = JSON.parse(localStorage.getItem('dinoStormGoalsV2'));
         if (Array.isArray(saved) && saved.length > 0) return saved;
       } catch (e) {}
       return DEFAULT_GOALS.map(g => ({ ...g }));
@@ -358,8 +355,42 @@
 
     function saveGoals() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
+        localStorage.setItem('dinoStormGoalsV2', JSON.stringify(goals));
       } catch (e) {}
+    }
+
+    function setItemMode(key, mode) {
+      const row = document.getElementById(key + 'Row');
+      const badge = document.getElementById(key + 'ModeBadge');
+      const cfg = ITEM_CONFIG[key];
+
+      row.classList.remove('mode-yellow', 'mode-blue', 'mode-purple');
+      badge.classList.remove('badge-yellow', 'badge-blue', 'badge-purple');
+
+      if (mode === 'yellow') {
+        row.classList.add('mode-yellow');
+        badge.classList.add('badge-yellow');
+        badge.textContent = '🎚️ ' + cfg.baseMax + ' Max';
+      } else if (mode === 'blue') {
+        row.classList.add('mode-blue');
+        badge.classList.add('badge-blue');
+        badge.textContent = '📦 Stack Mode';
+      } else if (mode === 'purple') {
+        row.classList.add('mode-purple');
+        badge.classList.add('badge-purple');
+        badge.textContent = '⌨️ Custom Typed';
+      }
+    }
+
+    function formatStacks(count, stackSize) {
+      if (count <= 0) return '0 stacks';
+      const fullStacks = Math.floor(count / stackSize);
+      const remainder = count % stackSize;
+      if (fullStacks === 0) {
+        return remainder + ' / ' + stackSize + ' stack';
+      }
+      const label = fullStacks === 1 ? '1 stack' : fullStacks.toLocaleString() + ' stacks';
+      return remainder > 0 ? label + ' + ' + remainder : label;
     }
 
     function renderGoals() {
@@ -493,50 +524,28 @@
       calc();
     });
 
-    const items = {
-      tinsel: { row: 'tinselRow', range: 'tinselRange', num: 'tinselNum', modeEl: 'tinselMode', stackEl: 'tinselStacks', fameEl: 'tinselFame', stackSize: 30, rate: 10 },
-      nugget: { row: 'nuggetRow', range: 'nuggetRange', num: 'nuggetNum', modeEl: 'nuggetMode', stackEl: 'nuggetStacks', fameEl: 'nuggetFame', stackSize: 60, rate: 75 },
-      rock:   { row: 'rockRow',   range: 'rockRange',   num: 'rockNum',   modeEl: 'rockMode',   stackEl: 'rockStacks',   fameEl: 'rockFame',   stackSize: 60, rate: 150 }
-    };
+    document.getElementById('resetLootBtn').addEventListener('click', () => {
+      Object.keys(ITEM_CONFIG).forEach(key => {
+        const r = document.getElementById(key + 'Range');
+        const n = document.getElementById(key + 'Num');
+        r.max = ITEM_CONFIG[key].baseMax;
+        r.value = 0;
+        n.value = 0;
+        setItemMode(key, 'yellow');
+      });
+      document.getElementById('extraNum').value = 0;
+      document.getElementById('combatNum').value = 0;
+      document.getElementById('firstWin').checked = false;
+      calc();
+    });
 
-    function setItemMode(key, mode) {
-      const cfg = items[key];
-      const row = document.getElementById(cfg.row);
-      const pill = document.getElementById(cfg.modeEl);
-      row.classList.remove('mode-yellow', 'mode-blue', 'mode-purple');
-      pill.classList.remove('yellow', 'blue', 'purple');
-
-      if (mode === 'yellow') {
-        row.classList.add('mode-yellow');
-        pill.classList.add('yellow');
-        pill.innerHTML = '&#127898; ' + cfg.stackSize + ' Max';
-      } else if (mode === 'blue') {
-        row.classList.add('mode-blue');
-        pill.classList.add('blue');
-        pill.innerHTML = '&#128230; Stack Mode';
-      } else {
-        row.classList.add('mode-purple');
-        pill.classList.add('purple');
-        pill.innerHTML = '&#9000; Custom Typed';
-      }
-    }
-
-    function formatStacks(count, stackSize) {
-      if (count <= 0) return '0 stacks';
-      const full = Math.floor(count / stackSize);
-      const rem = count % stackSize;
-      if (full === 0) return rem + ' / ' + stackSize + ' stack';
-      const label = full === 1 ? '1 stack' : full + ' stacks';
-      return rem === 0 ? label : label + ' + ' + rem;
-    }
-
-    Object.keys(items).forEach(key => {
-      const cfg = items[key];
-      const r = document.getElementById(cfg.range);
-      const n = document.getElementById(cfg.num);
+    Object.keys(ITEM_CONFIG).forEach(key => {
+      const r = document.getElementById(key + 'Range');
+      const n = document.getElementById(key + 'Num');
+      const baseMax = ITEM_CONFIG[key].baseMax;
 
       r.addEventListener('input', () => {
-        r.max = cfg.stackSize;
+        r.max = baseMax;
         n.value = r.value;
         setItemMode(key, 'yellow');
         calc();
@@ -544,88 +553,92 @@
 
       n.addEventListener('input', () => {
         const val = Math.max(0, Number(n.value) || 0);
-        r.max = Math.max(cfg.stackSize, val);
+        r.max = Math.max(baseMax, val);
         r.value = val;
-        setItemMode(key, 'purple');
+        setItemMode(key, val === 0 ? 'yellow' : 'purple');
         calc();
       });
     });
 
-    document.querySelectorAll('.quick-btn').forEach(btn => {
+    document.querySelectorAll('[data-target]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-item');
-        const action = btn.getAttribute('data-action');
-        const cfg = items[key];
-        const r = document.getElementById(cfg.range);
-        const n = document.getElementById(cfg.num);
-
-        if (action === 'single') {
-          const val = Number(btn.getAttribute('data-val'));
-          r.max = cfg.stackSize;
-          r.value = val;
-          n.value = val;
-          setItemMode(key, 'yellow');
-        } else if (action === 'add-stack') {
-          const current = Math.max(0, Number(n.value) || 0);
-          const next = current + cfg.stackSize;
-          n.value = next;
-          r.max = Math.max(cfg.stackSize, next);
-          r.value = next;
-          setItemMode(key, 'blue');
-        } else if (action === 'sub-stack') {
-          const current = Math.max(0, Number(n.value) || 0);
-          const next = Math.max(0, current - cfg.stackSize);
-          n.value = next;
-          if (next <= cfg.stackSize) {
-            r.max = cfg.stackSize;
-            r.value = next;
-            setItemMode(key, 'yellow');
-          } else {
-            r.max = next;
-            r.value = next;
-            setItemMode(key, 'blue');
-          }
-        }
+        const key = btn.getAttribute('data-target');
+        const val = Number(btn.getAttribute('data-val'));
+        const r = document.getElementById(key + 'Range');
+        const n = document.getElementById(key + 'Num');
+        r.max = ITEM_CONFIG[key].baseMax;
+        r.value = val;
+        n.value = val;
+        setItemMode(key, 'yellow');
         calc();
       });
     });
 
-    document.getElementById('resetLootBtn').addEventListener('click', () => {
-      Object.keys(items).forEach(key => {
-        const cfg = items[key];
-        const r = document.getElementById(cfg.range);
-        const n = document.getElementById(cfg.num);
-        r.max = cfg.stackSize;
-        r.value = 0;
-        n.value = 0;
-        setItemMode(key, 'yellow');
+    document.querySelectorAll('[data-add-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-add-target');
+        const addAmt = Number(btn.getAttribute('data-add'));
+        const r = document.getElementById(key + 'Range');
+        const n = document.getElementById(key + 'Num');
+        const baseMax = ITEM_CONFIG[key].baseMax;
+
+        const current = Math.max(0, Number(n.value) || 0);
+        const nextVal = current + addAmt;
+        r.max = Math.max(baseMax, nextVal);
+        r.value = nextVal;
+        n.value = nextVal;
+        setItemMode(key, 'blue');
+        calc();
       });
-      document.getElementById('extraNum').value = 0;
-      document.getElementById('firstWin').checked = false;
-      calc();
+    });
+
+    document.querySelectorAll('[data-sub-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-sub-target');
+        const subAmt = Number(btn.getAttribute('data-sub'));
+        const r = document.getElementById(key + 'Range');
+        const n = document.getElementById(key + 'Num');
+        const baseMax = ITEM_CONFIG[key].baseMax;
+
+        const current = Math.max(0, Number(n.value) || 0);
+        const nextVal = Math.max(0, current - subAmt);
+        r.max = Math.max(baseMax, nextVal);
+        r.value = nextVal;
+        n.value = nextVal;
+        setItemMode(key, nextVal === 0 ? 'yellow' : 'blue');
+        calc();
+      });
     });
 
     document.getElementById('extraNum').addEventListener('input', calc);
+    document.getElementById('combatNum').addEventListener('input', calc);
     document.getElementById('firstWin').addEventListener('change', calc);
 
     function calc() {
-      const mult = document.getElementById('firstWin').checked ? 2 : 1;
-
       const tinsel = Math.max(0, Number(document.getElementById('tinselNum').value) || 0);
       const nuggets = Math.max(0, Number(document.getElementById('nuggetNum').value) || 0);
       const rocks = Math.max(0, Number(document.getElementById('rockNum').value) || 0);
       const extra = Math.max(0, Number(document.getElementById('extraNum').value) || 0);
+      const combat = Math.max(0, Number(document.getElementById('combatNum').value) || 0);
+      const mult = document.getElementById('firstWin').checked ? 2 : 1;
+
+      const tinselPts = tinsel * 10 * mult;
+      const nuggetPts = nuggets * 75 * mult;
+      const rockPts = rocks * 150 * mult;
+      const extraPts = extra * mult;
+      const combatPts = combat * mult;
 
       document.getElementById('tinselStacks').textContent = formatStacks(tinsel, 30);
       document.getElementById('nuggetStacks').textContent = formatStacks(nuggets, 60);
       document.getElementById('rockStacks').textContent = formatStacks(rocks, 60);
 
-      document.getElementById('tinselFame').textContent = '+' + (tinsel * 10 * mult).toLocaleString() + ' Fame';
-      document.getElementById('nuggetFame').textContent = '+' + (nuggets * 75 * mult).toLocaleString() + ' Fame';
-      document.getElementById('rockFame').textContent = '+' + (rocks * 150 * mult).toLocaleString() + ' Fame';
-      document.getElementById('extraFame').textContent = '+' + (extra * mult).toLocaleString() + ' Fame';
+      document.getElementById('tinselFame').textContent = '+' + tinselPts.toLocaleString() + ' Fame';
+      document.getElementById('nuggetFame').textContent = '+' + nuggetPts.toLocaleString() + ' Fame';
+      document.getElementById('rockFame').textContent = '+' + rockPts.toLocaleString() + ' Fame';
+      document.getElementById('extraFame').textContent = '+' + extraPts.toLocaleString() + ' Fame';
+      document.getElementById('combatFame').textContent = '+' + combatPts.toLocaleString() + ' Fame';
 
-      const raw = (tinsel * 10) + (nuggets * 75) + (rocks * 150) + extra;
+      const raw = (tinsel * 10) + (nuggets * 75) + (rocks * 150) + extra + combat;
       const effective = raw * mult;
       const rockEq = (raw / 150).toFixed(1);
 
