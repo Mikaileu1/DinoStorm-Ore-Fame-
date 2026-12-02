@@ -6,321 +6,733 @@
   <title>Dino Storm Fame Calculator</title>
   <style>
     :root {
-      --bg: #161310;
-      --card: #221d17;
-      --border: #4a3b28;
+      --bg: #120f0c;
+      --card: #1d1813;
+      --card-inner: #15110d;
+      --border: #3f3222;
       --gold: #f5b942;
       --gold-dim: #b58324;
       --blue: #3b82f6;
-      --blue-bg: rgba(59, 130, 246, 0.16);
+      --blue-bg: rgba(59, 130, 246, 0.14);
       --purple: #a855f7;
-      --purple-bg: rgba(168, 85, 247, 0.16);
+      --purple-bg: rgba(168, 85, 247, 0.14);
       --pink: #ec4899;
-      --pink-bg: rgba(236, 72, 153, 0.16);
-      --text: #f3ede2;
-      --muted: #a69985;
+      --pink-bg: rgba(236, 72, 153, 0.14);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --text: #f5efe6;
+      --muted: #a39582;
       --accent: #3d8b5e;
       --danger: #dc2626;
-      --danger-bg: rgba(220, 38, 38, 0.18);
+      --danger-bg: rgba(220, 38, 38, 0.14);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; padding: 20px; background: var(--bg); color: var(--text);
-      display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1f1913 0%, var(--bg) 75%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
     }
-    .container {
-      width: 100%; max-width: 600px; background: var(--card);
-      border: 2px solid var(--border); border-radius: 14px; padding: 22px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+
+    /* Main Split Layout */
+    .app-layout {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
     }
-    .credits-top {
-      display: flex; justify-content: center; align-items: center; gap: 8px;
-      margin-bottom: 12px; padding: 7px 14px; border-radius: 99px;
-      background: rgba(88, 101, 242, 0.14); border: 1px solid rgba(88, 101, 242, 0.45);
-      font-size: 0.85rem; color: var(--text); width: fit-content; margin-left: auto; margin-right: auto;
+    @media (max-width: 900px) {
+      .app-layout { grid-template-columns: 1fr; }
     }
-    .credits-top strong { color: var(--gold); }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    }
+
+    .credit-top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #2e251b;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
     .discord-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(88, 101, 242, 0.25); color: #cdd3ff;
-      padding: 2px 9px; border-radius: 99px; font-weight: 600; font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(88, 101, 242, 0.16);
+      border: 1px solid rgba(88, 101, 242, 0.48);
+      color: #c7d0ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
-    .discord-pill svg { width: 15px; height: 15px; fill: #7289da; flex-shrink: 0; }
+    .discord-pill svg { width: 15px; height: 15px; fill: #5865F2; flex-shrink: 0; }
 
-    h1 { margin: 0 0 4px; font-size: 1.38rem; color: var(--gold); text-align: center; }
-    .sub { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--gold); text-align: center; }
+    .sub { text-align: center; font-size: 0.83rem; color: var(--muted); margin-bottom: 12px; }
 
+    /* Legend Highlighter */
     .legend {
-      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 16px; font-size: 0.76rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 8px;
+      background: #130f0c;
+      border: 1px solid #2e251b;
+      border-radius: 10px;
+      font-size: 0.74rem;
     }
     .leg-item {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 99px; font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
     }
-    .leg-yellow { background: rgba(245, 185, 66, 0.15); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .leg-blue   { background: var(--blue-bg); color: #7dd3fc; border: 1px solid var(--blue); }
-    .leg-purple { background: var(--purple-bg); color: #d8b4fe; border: 1px solid var(--purple); }
+    .leg-yellow { background: rgba(245, 185, 66, 0.15); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.4); }
+    .leg-blue   { background: var(--blue-bg); color: #7bb4ff; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .leg-purple { background: var(--purple-bg); color: #d89eff; border: 1px solid rgba(168, 85, 247, 0.45); }
 
+    /* Loot Rows */
     .row {
-      background: rgba(0,0,0,0.25); border: 1.5px solid var(--border);
-      border-radius: 10px; padding: 12px; margin-bottom: 12px;
+      background: var(--card-inner);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 11px;
       transition: border-color 0.2s, background 0.2s;
     }
-    .row.mode-yellow { border-color: var(--gold-dim); }
-    .row.mode-blue   { border-color: var(--blue); background: rgba(59, 130, 246, 0.06); }
-    .row.mode-purple { border-color: var(--purple); background: rgba(168, 85, 247, 0.06); }
-    .row.mode-pink   { border-color: var(--pink); background: rgba(236, 72, 153, 0.06); }
+    .row.mode-single { border-color: var(--gold-dim); }
+    .row.mode-stack  { border-color: var(--blue); background: rgba(59, 130, 246, 0.05); }
+    .row.mode-custom { border-color: var(--purple); background: rgba(168, 85, 247, 0.05); }
+    .row.mode-combat { border-color: var(--pink); background: rgba(236, 72, 153, 0.05); }
 
-    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .label { font-weight: 700; font-size: 0.95rem; }
-    .label small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
-    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    .mode-badge {
-      font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
-      display: inline-flex; align-items: center; gap: 4px;
+    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .rate { font-size: 0.78rem; color: var(--muted); }
+    .mode-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
-    .badge-yellow { background: rgba(245, 185, 66, 0.18); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .badge-blue   { background: var(--blue-bg); color: #7dd3fc; border: 1px solid var(--blue); }
-    .badge-purple { background: var(--purple-bg); color: #d8b4fe; border: 1px solid var(--purple); }
-    .badge-pink   { background: var(--pink-bg); color: #f9a8d4; border: 1px solid var(--pink); }
+    .mode-pill.single { background: rgba(245, 185, 66, 0.16); color: var(--gold); }
+    .mode-pill.stack  { background: var(--blue-bg); color: #7bb4ff; }
+    .mode-pill.custom { background: var(--purple-bg); color: #d89eff; }
 
-    .stack-badge {
-      font-size: 0.76rem; font-weight: 700; color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.07); border: 1px solid #475569;
-      padding: 2px 8px; border-radius: 99px;
-    }
     .fame-badge {
-      font-size: 0.8rem; font-weight: 700; color: #6ee7b7;
-      background: rgba(61, 139, 94, 0.22); border: 1px solid #3d8b5e;
-      padding: 2px 9px; border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(61, 139, 94, 0.22);
+      border: 1px solid rgba(61, 139, 94, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .fame-badge.pink {
+      color: #f9a8d4;
+      background: var(--pink-bg);
+      border-color: rgba(236, 72, 153, 0.45);
     }
 
     .controls { display: flex; gap: 12px; align-items: center; }
     input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
-    .row.mode-blue input[type="range"]   { accent-color: var(--blue); }
-    .row.mode-purple input[type="range"] { accent-color: var(--purple); }
-
     input[type="number"], input[type="text"], select {
-      padding: 7px 9px; border-radius: 6px; border: 1.5px solid var(--gold-dim);
-      background: #120f0c; color: var(--text); font-size: 0.9rem;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1.5px solid var(--gold-dim);
+      background: #0e0b09;
+      color: var(--text);
+      font-size: 0.92rem;
     }
-    input[type="number"] { width: 110px; font-weight: 700; text-align: right; }
-    .row.mode-blue input[type="number"]   { border-color: var(--blue); color: #93c5fd; }
-    .row.mode-purple input[type="number"] { border-color: var(--purple); color: #e9d5ff; }
-    .row.mode-pink input[type="number"]   { border-color: var(--pink); color: #fbcfe8; }
+    input[type="number"] { width: 112px; font-weight: 700; text-align: right; }
+    .row.mode-stack input[type="number"]  { border-color: var(--blue); color: #93c5fd; }
+    .row.mode-custom input[type="number"] { border-color: var(--purple); color: #e9d5ff; }
+    .row.mode-combat input[type="number"] { border-color: var(--pink); color: #fbcfe8; }
 
-    .quick-btns { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    /* Visual Track Bar */
+    .visual-bar-wrap {
+      margin-top: 8px;
+      background: #231d16;
+      height: 7px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .visual-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.2s, background 0.2s;
+    }
+    .row.mode-stack .visual-bar  { background: var(--blue); }
+    .row.mode-custom .visual-bar { background: var(--purple); }
+
+    .quick-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
     .quick-btn {
-      padding: 4px 10px; font-size: 0.78rem; background: #1a1511;
-      border: 1px solid #3c3022; color: var(--muted); border-radius: 5px;
-      cursor: pointer; font-weight: 600;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      background: #241e17;
+      border: 1px solid #3f3222;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
     }
     .quick-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .quick-btn.yellow-btn { border-color: var(--gold-dim); color: var(--gold); background: rgba(245, 185, 66, 0.1); }
-    .quick-btn.blue-btn   { border-color: var(--blue); color: #93c5fd; background: var(--blue-bg); }
-    .quick-btn.blue-btn:hover { background: rgba(59, 130, 246, 0.28); color: #ffffff; }
-    .quick-btn.red-btn    { border-color: var(--danger); color: #fca5a5; background: var(--danger-bg); }
-    .quick-btn.red-btn:hover { background: rgba(220, 38, 38, 0.34); color: #ffffff; border-color: #ef4444; }
+    .quick-btn.stack-add {
+      background: var(--blue-bg);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: #93c5fd;
+    }
+    .quick-btn.stack-add:hover { background: rgba(59, 130, 246, 0.28); color: #ffffff; }
+    .quick-btn.stack-sub {
+      background: var(--danger-bg);
+      border-color: rgba(220, 38, 38, 0.55);
+      color: #fca5a5;
+    }
+    .quick-btn.stack-sub:hover { background: rgba(220, 38, 38, 0.28); color: #ffffff; }
 
     .toggle-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; background: rgba(245, 185, 66, 0.1);
-      border: 1px solid var(--gold-dim); border-radius: 10px; margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(245, 185, 66, 0.09);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
+
+    /* Results & Goals Box */
     .results {
-      background: #120f0c; border: 1px solid var(--gold); border-radius: 10px; padding: 16px;
+      background: #100d0a;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px;
       text-align: center;
     }
-    .total-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
-    .total-val { font-size: 2rem; font-weight: 800; color: var(--gold); margin: 4px 0; }
+    .total-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .total-val { font-size: 2.05rem; font-weight: 800; color: var(--gold); margin: 4px 0; }
     .meta {
-      display: flex; justify-content: space-around; font-size: 0.85rem; color: var(--muted);
-      margin-top: 10px; border-top: 1px solid #2e261c; padding-top: 10px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 10px;
+      border-top: 1px solid #2b2319;
+      padding-top: 10px;
     }
     .meta strong { color: var(--text); }
     .goal-bar-controls { display: flex; gap: 8px; margin-top: 14px; }
     .goal-bar-controls select { flex: 1; min-width: 0; }
     button {
-      background: #2b241c; color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 7px 11px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      background: #2b241c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.84rem;
+      transition: all 0.15s;
     }
     button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
     button:disabled { opacity: 0.35; cursor: not-allowed; }
     button.primary { background: var(--gold); color: #161310; border-color: var(--gold); }
-    button.primary:hover { opacity: 0.9; color: #161310; }
+    button.primary:hover { opacity: 0.92; color: #161310; }
     button.danger:hover { border-color: var(--danger); color: #fca5a5; }
-    .progress-wrap { margin-top: 10px; background: #262018; height: 10px; border-radius: 99px; overflow: hidden; }
+    .progress-wrap { margin-top: 10px; background: #241d15; height: 10px; border-radius: 99px; overflow: hidden; }
     .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
     .goal-text { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
     .editor-panel {
-      display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #2e261c; text-align: left;
+      display: none;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #2b2319;
+      text-align: left;
     }
     .editor-panel.open { display: block; }
     .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .editor-header span { font-size: 0.9rem; font-weight: 700; color: var(--gold); }
     .goal-item {
-      display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
-      background: #1a1612; padding: 6px; border-radius: 8px; border: 1px solid #332a1f;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      background: #181410;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid #332a1f;
     }
     .goal-item input[type="text"] { flex: 1; min-width: 0; border-color: #3a3023; }
     .goal-item input[type="number"] { width: 105px; border-color: #3a3023; }
     .icon-btn { padding: 6px 8px; font-size: 0.78rem; line-height: 1; }
     .add-goal-form { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .add-goal-form input[type="text"] { flex: 1; min-width: 160px; }
+
+    /* RIGHT COLUMN: VAULT, INVENTORY & MARKET */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+    .section-card.vault-card {
+      border-color: rgba(245, 185, 66, 0.65);
+      background: linear-gradient(160deg, #241d15 0%, #17130e 100%);
+    }
+    .section-card.inv-card {
+      border-color: rgba(59, 130, 246, 0.55);
+      background: linear-gradient(160deg, #191d26 0%, #15120e 100%);
+    }
+    .section-card.market-card {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: linear-gradient(160deg, #14221c 0%, #15120e 100%);
+    }
+
+    .sec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .sec-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vault-title { color: var(--gold); }
+    .inv-title { color: #93c5fd; }
+    .market-title { color: #6ee7b7; }
+
+    /* Stored Current Fame Display */
+    .vault-display {
+      background: #0f0c09;
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .vault-main-num {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+      text-shadow: 0 0 18px rgba(245, 185, 66, 0.22);
+    }
+    .vault-x2-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(61, 139, 94, 0.2);
+      border: 1px solid rgba(61, 139, 94, 0.55);
+      color: #6ee7b7;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .vault-edit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .vault-edit-row input[type="number"] {
+      flex: 1;
+      width: auto;
+      text-align: left;
+      border-color: var(--gold-dim);
+    }
+
+    /* Visual Inventory Grid */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .inv-slot {
+      background: #0e1015;
+      border: 1.5px solid #2b3446;
+      border-radius: 12px;
+      padding: 11px 8px;
+      text-align: center;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .inv-slot.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.18);
+    }
+    .inv-icon { font-size: 1.55rem; margin-bottom: 4px; display: block; }
+    .inv-name { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .inv-qty  { font-size: 1.25rem; font-weight: 800; color: #ffffff; margin: 3px 0; }
+    .inv-stack-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+    .inv-pips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-height: 10px;
+      margin-top: 4px;
+    }
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--blue);
+    }
+    .pip.partial {
+      background: var(--gold);
+    }
+
+    /* Market Exchange Card */
+    .market-breakdown {
+      background: #0c1310;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .market-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 4px 0;
+      color: var(--muted);
+    }
+    .market-line strong { color: var(--text); }
+    .market-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(16, 185, 129, 0.35);
+      font-weight: 800;
+      font-size: 1rem;
+      color: #6ee7b7;
+    }
+    .sell-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #051b11;
+      border: none;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .sell-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      color: #051b11;
+      transform: translateY(-1px);
+    }
+    .sell-btn:disabled {
+      background: #232a27;
+      color: #64746e;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .sell-toast {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="credits-top">
-      <span>By <strong>mikail</strong></span>
-      <span class="discord-pill">
-        <svg viewBox="0 0 127.14 96.36" aria-hidden="true">
-          <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
-        </svg>
-        lightuponlight99
-      </span>
-    </div>
+  <div class="app-layout">
+    <!-- LEFT COLUMN: ORE CALCULATOR & GOALS -->
+    <div class="panel">
+      <div class="credit-top">
+        <span>By mikail</span>
+        <span class="discord-pill">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+          </svg>
+          lightuponlight99
+        </span>
+      </div>
 
-    <h1>Dino Storm Fame Calculator</h1>
-    <div class="sub">1 Gold Rock = 2 Gold Nuggets = 15 Gold Tinsel (150 Fame)</div>
+      <h1>Dino Storm Fame Calculator</h1>
+      <div class="sub">1 Gold Rock = 2 Gold Nuggets = 15 Gold Tinsel (150 Fame)</div>
 
-    <div class="legend">
-      <span class="leg-item leg-yellow">🎚️ Single Max (30 / 60)</span>
-      <span class="leg-item leg-blue">📦 Stack Mode (+Stack)</span>
-      <span class="leg-item leg-purple">⌨️ Custom Typed</span>
-    </div>
+      <div class="legend">
+        <span class="leg-item leg-yellow">🎚️ Single Max (30/60)</span>
+        <span class="leg-item leg-blue">📦 Stack Mode (+Stack)</span>
+        <span class="leg-item leg-purple">⌨️ Custom Typed</span>
+      </div>
 
-    <div class="row mode-yellow" id="tinselRow">
-      <div class="row-top">
-        <span class="label">Gold Tinsel <small>(1 = 10 Fame)</small></span>
-        <div class="badges">
-          <span class="mode-badge badge-yellow" id="tinselModeBadge">🎚️ 30 Max</span>
-          <span class="stack-badge" id="tinselStacks">0 stacks</span>
-          <span class="fame-badge" id="tinselFame">+0 Fame</span>
+      <!-- Gold Tinsel -->
+      <div class="row mode-single" id="tinselRow">
+        <div class="row-top">
+          <span class="label">✨ Gold Tinsel</span>
+          <div class="badges">
+            <span class="rate">10 Fame</span>
+            <span class="mode-pill single" id="tinselMode">🎚️ 0/30</span>
+            <span class="fame-badge" id="tinselFame">+0 Fame</span>
+          </div>
+        </div>
+        <div class="controls">
+          <input type="range" id="tinselRange" min="0" max="30" value="0" />
+          <input type="number" id="tinselNum" min="0" value="0" />
+        </div>
+        <div class="visual-bar-wrap"><div class="visual-bar" id="tinselBar"></div></div>
+        <div class="quick-btns">
+          <button type="button" class="quick-btn" data-target="tinsel" data-action="single" data-val="0">0</button>
+          <button type="button" class="quick-btn" data-target="tinsel" data-action="single" data-val="10">10</button>
+          <button type="button" class="quick-btn" data-target="tinsel" data-action="single" data-val="15">15</button>
+          <button type="button" class="quick-btn" data-target="tinsel" data-action="single" data-val="30">Max 1 Stack (30)</button>
+          <button type="button" class="quick-btn stack-add" data-target="tinsel" data-action="add-stack" data-stack="30">📦 +1 Stack (30x)</button>
+          <button type="button" class="quick-btn stack-sub" data-target="tinsel" data-action="sub-stack" data-stack="30">📦 -1 Stack</button>
         </div>
       </div>
-      <div class="controls">
-        <input type="range" id="tinselRange" min="0" max="30" value="0" />
-        <input type="number" id="tinselNum" min="0" value="0" />
+
+      <!-- Gold Nuggets -->
+      <div class="row mode-single" id="nuggetRow">
+        <div class="row-top">
+          <span class="label">🪙 Gold Nuggets</span>
+          <div class="badges">
+            <span class="rate">75 Fame</span>
+            <span class="mode-pill single" id="nuggetMode">🎚️ 0/60</span>
+            <span class="fame-badge" id="nuggetFame">+0 Fame</span>
+          </div>
+        </div>
+        <div class="controls">
+          <input type="range" id="nuggetRange" min="0" max="60" value="0" />
+          <input type="number" id="nuggetNum" min="0" value="0" />
+        </div>
+        <div class="visual-bar-wrap"><div class="visual-bar" id="nuggetBar"></div></div>
+        <div class="quick-btns">
+          <button type="button" class="quick-btn" data-target="nugget" data-action="single" data-val="0">0</button>
+          <button type="button" class="quick-btn" data-target="nugget" data-action="single" data-val="15">15</button>
+          <button type="button" class="quick-btn" data-target="nugget" data-action="single" data-val="30">30</button>
+          <button type="button" class="quick-btn" data-target="nugget" data-action="single" data-val="60">Max 1 Stack (60)</button>
+          <button type="button" class="quick-btn stack-add" data-target="nugget" data-action="add-stack" data-stack="60">📦 +1 Stack (60x)</button>
+          <button type="button" class="quick-btn stack-sub" data-target="nugget" data-action="sub-stack" data-stack="60">📦 -1 Stack</button>
+        </div>
       </div>
-      <div class="quick-btns">
-        <button type="button" class="quick-btn" data-target="tinsel" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-target="tinsel" data-val="10">10</button>
-        <button type="button" class="quick-btn" data-target="tinsel" data-val="15">15</button>
-        <button type="button" class="quick-btn yellow-btn" data-target="tinsel" data-val="30">🎚️ Max (30)</button>
-        <button type="button" class="quick-btn blue-btn" data-add-target="tinsel" data-add="30">📦 +1 Stack (30x)</button>
-        <button type="button" class="quick-btn red-btn" data-sub-target="tinsel" data-sub="30">📦 -1 Stack</button>
+
+      <!-- Gold Rocks -->
+      <div class="row mode-single" id="rockRow">
+        <div class="row-top">
+          <span class="label">🪨 Gold Rocks</span>
+          <div class="badges">
+            <span class="rate">150 Fame</span>
+            <span class="mode-pill single" id="rockMode">🎚️ 0/60</span>
+            <span class="fame-badge" id="rockFame">+0 Fame</span>
+          </div>
+        </div>
+        <div class="controls">
+          <input type="range" id="rockRange" min="0" max="60" value="0" />
+          <input type="number" id="rockNum" min="0" value="0" />
+        </div>
+        <div class="visual-bar-wrap"><div class="visual-bar" id="rockBar"></div></div>
+        <div class="quick-btns">
+          <button type="button" class="quick-btn" data-target="rock" data-action="single" data-val="0">0</button>
+          <button type="button" class="quick-btn" data-target="rock" data-action="single" data-val="15">15</button>
+          <button type="button" class="quick-btn" data-target="rock" data-action="single" data-val="30">30</button>
+          <button type="button" class="quick-btn" data-target="rock" data-action="single" data-val="60">Max 1 Stack (60)</button>
+          <button type="button" class="quick-btn stack-add" data-target="rock" data-action="add-stack" data-stack="60">📦 +1 Stack (60x)</button>
+          <button type="button" class="quick-btn stack-sub" data-target="rock" data-action="sub-stack" data-stack="60">📦 -1 Stack</button>
+        </div>
+      </div>
+
+      <!-- Combat Fame Time -->
+      <div class="row mode-combat" id="combatRow">
+        <div class="row-top">
+          <span class="label">⚔️ Combat Fame Time</span>
+          <div class="badges">
+            <span class="rate">Fame to be earned</span>
+            <span class="fame-badge pink" id="combatFameBadge">+0 Fame</span>
+          </div>
+        </div>
+        <div class="controls">
+          <input type="number" id="combatNum" min="0" value="0" style="width: 100%;" placeholder="Type remaining Combat Fame Time (e.g. 3340)..." />
+        </div>
+      </div>
+
+      <!-- 2x Toggle & Reset -->
+      <div class="toggle-row">
+        <label for="firstWin" style="font-weight: 700; cursor: pointer;">⚡ Apply 2x First-Win Election Bonus</label>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <input type="checkbox" id="firstWin" style="width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer;" />
+          <button type="button" id="resetLootBtn" class="danger">Reset Loot</button>
+        </div>
+      </div>
+
+      <!-- Total Effective Fame & Goal Progress -->
+      <div class="results">
+        <div class="total-label">Total Effective Fame (Stored + Inventory + Combat)</div>
+        <div class="total-val" id="totalFame">0</div>
+        <div class="meta">
+          <div>Raw Total: <strong id="rawFame">0</strong></div>
+          <div>Inventory Rock Eq: <strong id="rockEq">0</strong></div>
+        </div>
+
+        <div class="goal-bar-controls">
+          <select id="goalSelect"></select>
+          <button id="toggleEditorBtn" type="button">Edit Goals</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="goal-text" id="goalText">0% of goal reached</div>
+
+        <div class="editor-panel" id="editorPanel">
+          <div class="editor-header">
+            <span>Manage Goals (Auto-Saved)</span>
+            <button id="resetGoalsBtn" type="button" class="danger">Reset Defaults</button>
+          </div>
+          <div id="goalList"></div>
+          <div class="add-goal-form">
+            <input type="text" id="newGoalName" placeholder="Goal name (e.g. Sheriff Run)" />
+            <input type="number" id="newGoalTarget" min="1" placeholder="Target Fame" />
+            <button id="addGoalBtn" type="button" class="primary">+ Add</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="row mode-yellow" id="nuggetRow">
-      <div class="row-top">
-        <span class="label">Gold Nuggets <small>(1 = 75 Fame)</small></span>
-        <div class="badges">
-          <span class="mode-badge badge-yellow" id="nuggetModeBadge">🎚️ 60 Max</span>
-          <span class="stack-badge" id="nuggetStacks">0 stacks</span>
-          <span class="fame-badge" id="nuggetFame">+0 Fame</span>
+    <!-- RIGHT COLUMN: CURRENT FAME STORAGE -> INVENTORY -> MARKET -->
+    <div class="right-column">
+      <!-- 1. CURRENT FAME STORAGE -->
+      <div class="section-card vault-card">
+        <div class="sec-header">
+          <div class="sec-title vault-title">🏦 Current Fame Storage</div>
+          <button type="button" id="resetVaultBtn" class="danger" style="padding: 4px 8px; font-size: 0.75rem;">Clear Vault</button>
+        </div>
+        <div class="vault-display">
+          <div class="total-label">Stored Fame Balance</div>
+          <div class="vault-main-num" id="storedFameVal">0</div>
+          <div class="vault-x2-pill">⚡ With 2× Election Bonus: <strong id="storedFameX2Val">0</strong></div>
+        </div>
+        <div class="vault-edit-row">
+          <input type="number" id="vaultInput" min="0" value="0" placeholder="Set or edit stored Fame..." />
+          <button type="button" id="setVaultBtn" class="primary">Update Vault</button>
         </div>
       </div>
-      <div class="controls">
-        <input type="range" id="nuggetRange" min="0" max="60" value="0" />
-        <input type="number" id="nuggetNum" min="0" value="0" />
-      </div>
-      <div class="quick-btns">
-        <button type="button" class="quick-btn" data-target="nugget" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-target="nugget" data-val="15">15</button>
-        <button type="button" class="quick-btn" data-target="nugget" data-val="30">30</button>
-        <button type="button" class="quick-btn yellow-btn" data-target="nugget" data-val="60">🎚️ Max (60)</button>
-        <button type="button" class="quick-btn blue-btn" data-add-target="nugget" data-add="60">📦 +1 Stack (60x)</button>
-        <button type="button" class="quick-btn red-btn" data-sub-target="nugget" data-sub="60">📦 -1 Stack</button>
-      </div>
-    </div>
 
-    <div class="row mode-yellow" id="rockRow">
-      <div class="row-top">
-        <span class="label">Gold Rocks <small>(1 = 150 Fame)</small></span>
-        <div class="badges">
-          <span class="mode-badge badge-yellow" id="rockModeBadge">🎚️ 60 Max</span>
-          <span class="stack-badge" id="rockStacks">0 stacks</span>
-          <span class="fame-badge" id="rockFame">+0 Fame</span>
+      <!-- 2. LIVE INVENTORY VISUALIZER -->
+      <div class="section-card inv-card">
+        <div class="sec-header">
+          <div class="sec-title inv-title">🎒 Ore Inventory</div>
+          <span class="rate" id="invTotalItems">0 items in bag</span>
+        </div>
+        <div class="inv-grid">
+          <!-- Tinsel Slot -->
+          <div class="inv-slot" id="invTinselSlot">
+            <span class="inv-icon">✨</span>
+            <div class="inv-name">Gold Tinsel</div>
+            <div class="inv-qty" id="invTinselQty">0</div>
+            <div class="inv-stack-tag" id="invTinselStacks">0 / 30</div>
+            <div class="inv-pips" id="invTinselPips"></div>
+          </div>
+          <!-- Nugget Slot -->
+          <div class="inv-slot" id="invNuggetSlot">
+            <span class="inv-icon">🪙</span>
+            <div class="inv-name">Gold Nuggets</div>
+            <div class="inv-qty" id="invNuggetQty">0</div>
+            <div class="inv-stack-tag" id="invNuggetStacks">0 / 60</div>
+            <div class="inv-pips" id="invNuggetPips"></div>
+          </div>
+          <!-- Rock Slot -->
+          <div class="inv-slot" id="invRockSlot">
+            <span class="inv-icon">🪨</span>
+            <div class="inv-name">Gold Rocks</div>
+            <div class="inv-qty" id="invRockQty">0</div>
+            <div class="inv-stack-tag" id="invRockStacks">0 / 60</div>
+            <div class="inv-pips" id="invRockPips"></div>
+          </div>
         </div>
       </div>
-      <div class="controls">
-        <input type="range" id="rockRange" min="0" max="60" value="0" />
-        <input type="number" id="rockNum" min="0" value="0" />
-      </div>
-      <div class="quick-btns">
-        <button type="button" class="quick-btn" data-target="rock" data-val="0">0</button>
-        <button type="button" class="quick-btn" data-target="rock" data-val="15">15</button>
-        <button type="button" class="quick-btn" data-target="rock" data-val="30">30</button>
-        <button type="button" class="quick-btn yellow-btn" data-target="rock" data-val="60">🎚️ Max (60)</button>
-        <button type="button" class="quick-btn blue-btn" data-add-target="rock" data-add="60">📦 +1 Stack (60x)</button>
-        <button type="button" class="quick-btn red-btn" data-sub-target="rock" data-sub="60">📦 -1 Stack</button>
-      </div>
-    </div>
 
-    <div class="row mode-purple">
-      <div class="row-top">
-        <span class="label">Your Current Fame <small>(Raw Fame)</small></span>
-        <div class="badges">
-          <span class="mode-badge badge-purple">⌨️ Custom Typed</span>
-          <span class="fame-badge" id="extraFame">+0 Fame</span>
+      <!-- 3. GOLD ORE MARKET -->
+      <div class="section-card market-card">
+        <div class="sec-header">
+          <div class="sec-title market-title">⚖️ Gold Ore Market</div>
+          <span class="rate">Instant Fame Exchange</span>
         </div>
-      </div>
-      <div class="controls">
-        <input type="number" id="extraNum" min="0" value="0" style="width: 100%;" placeholder="Type your current Fame..." />
-      </div>
-    </div>
-
-    <div class="row mode-pink">
-      <div class="row-top">
-        <span class="label">Combat Fame Time <small>(Fame to be earned)</small></span>
-        <div class="badges">
-          <span class="mode-badge badge-pink">🔄 Combat Pool</span>
-          <span class="fame-badge" id="combatFame">+0 Fame</span>
+        <div class="market-breakdown">
+          <div class="market-line">
+            <span>✨ Tinsel (<span id="mktTinselCnt">0</span> × 10)</span>
+            <strong id="mktTinselVal">+0 Fame</strong>
+          </div>
+          <div class="market-line">
+            <span>🪙 Nuggets (<span id="mktNuggetCnt">0</span> × 75)</span>
+            <strong id="mktNuggetVal">+0 Fame</strong>
+          </div>
+          <div class="market-line">
+            <span>🪨 Rocks (<span id="mktRockCnt">0</span> × 150)</span>
+            <strong id="mktRockVal">+0 Fame</strong>
+          </div>
+          <div class="market-total-row">
+            <span>Market Payout</span>
+            <span id="mktTotalPayout">+0 Fame</span>
+          </div>
         </div>
-      </div>
-      <div class="controls">
-        <input type="number" id="combatNum" min="0" value="0" style="width: 100%;" placeholder="Type Fame to be earned from Combat Fame Time..." />
-      </div>
-    </div>
-
-    <div class="toggle-row">
-      <label for="firstWin" style="font-weight: 600; cursor: pointer;">Apply 2x First-Win Election Bonus</label>
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <input type="checkbox" id="firstWin" style="width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer;" />
-        <button type="button" id="resetLootBtn" class="danger">Reset Loot</button>
-      </div>
-    </div>
-
-    <div class="results">
-      <div class="total-label">Total Effective Fame</div>
-      <div class="total-val" id="totalFame">0</div>
-      <div class="meta">
-        <div>Raw Fame: <strong id="rawFame">0</strong></div>
-        <div>Rock Equiv: <strong id="rockEq">0</strong></div>
-      </div>
-
-      <div class="goal-bar-controls">
-        <select id="goalSelect"></select>
-        <button id="toggleEditorBtn" type="button">Edit Goals</button>
-      </div>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="goal-text" id="goalText">0% of goal reached</div>
-
-      <div class="editor-panel" id="editorPanel">
-        <div class="editor-header">
-          <span>Manage Goals (Auto-Saved)</span>
-          <button id="resetGoalsBtn" type="button" class="danger">Reset Defaults</button>
-        </div>
-        <div id="goalList"></div>
-        <div class="add-goal-form">
-          <input type="text" id="newGoalName" placeholder="Goal name (e.g. Sheriff Run)" />
-          <input type="number" id="newGoalTarget" min="1" placeholder="Target Fame" />
-          <button id="addGoalBtn" type="button" class="primary">+ Add</button>
-        </div>
+        <button type="button" id="marketSellBtn" class="sell-btn" disabled>
+          💰 Sell Ore to Current Fame Storage
+        </button>
+        <div class="sell-toast" id="sellToast"></div>
       </div>
     </div>
   </div>
@@ -336,15 +748,34 @@
       { id: 'g7', name: 'District 4 - Governor / Cyber Dinos', target: 1500000 }
     ];
 
-    const ITEM_CONFIG = {
-      tinsel: { stackSize: 30, baseMax: 30 },
-      nugget: { stackSize: 60, baseMax: 60 },
-      rock:   { stackSize: 60, baseMax: 60 }
+    const STACK_CAPS = {
+      tinsel: 30,
+      nugget: 60,
+      rock: 60
     };
+
+    const modes = {
+      tinsel: 'single',
+      nugget: 'single',
+      rock: 'single'
+    };
+
+    // Stored Current Fame (persisted in localStorage)
+    let storedFame = 0;
+    try {
+      const savedVault = Number(localStorage.getItem('dinoStormStoredFame'));
+      if (!isNaN(savedVault) && savedVault > 0) storedFame = savedVault;
+    } catch (e) {}
+
+    function saveVault() {
+      try {
+        localStorage.setItem('dinoStormStoredFame', String(storedFame));
+      } catch (e) {}
+    }
 
     function loadGoals() {
       try {
-        const saved = JSON.parse(localStorage.getItem('dinoStormGoalsV2'));
+        const saved = JSON.parse(localStorage.getItem('dinoStormGoals'));
         if (Array.isArray(saved) && saved.length > 0) return saved;
       } catch (e) {}
       return DEFAULT_GOALS.map(g => ({ ...g }));
@@ -355,42 +786,8 @@
 
     function saveGoals() {
       try {
-        localStorage.setItem('dinoStormGoalsV2', JSON.stringify(goals));
+        localStorage.setItem('dinoStormGoals', JSON.stringify(goals));
       } catch (e) {}
-    }
-
-    function setItemMode(key, mode) {
-      const row = document.getElementById(key + 'Row');
-      const badge = document.getElementById(key + 'ModeBadge');
-      const cfg = ITEM_CONFIG[key];
-
-      row.classList.remove('mode-yellow', 'mode-blue', 'mode-purple');
-      badge.classList.remove('badge-yellow', 'badge-blue', 'badge-purple');
-
-      if (mode === 'yellow') {
-        row.classList.add('mode-yellow');
-        badge.classList.add('badge-yellow');
-        badge.textContent = '🎚️ ' + cfg.baseMax + ' Max';
-      } else if (mode === 'blue') {
-        row.classList.add('mode-blue');
-        badge.classList.add('badge-blue');
-        badge.textContent = '📦 Stack Mode';
-      } else if (mode === 'purple') {
-        row.classList.add('mode-purple');
-        badge.classList.add('badge-purple');
-        badge.textContent = '⌨️ Custom Typed';
-      }
-    }
-
-    function formatStacks(count, stackSize) {
-      if (count <= 0) return '0 stacks';
-      const fullStacks = Math.floor(count / stackSize);
-      const remainder = count % stackSize;
-      if (fullStacks === 0) {
-        return remainder + ' / ' + stackSize + ' stack';
-      }
-      const label = fullStacks === 1 ? '1 stack' : fullStacks.toLocaleString() + ' stacks';
-      return remainder > 0 ? label + ' + ' + remainder : label;
     }
 
     function renderGoals() {
@@ -524,123 +921,246 @@
       calc();
     });
 
-    document.getElementById('resetLootBtn').addEventListener('click', () => {
-      Object.keys(ITEM_CONFIG).forEach(key => {
-        const r = document.getElementById(key + 'Range');
-        const n = document.getElementById(key + 'Num');
-        r.max = ITEM_CONFIG[key].baseMax;
-        r.value = 0;
-        n.value = 0;
-        setItemMode(key, 'yellow');
+    // Vault Controls
+    document.getElementById('vaultInput').value = storedFame;
+    document.getElementById('setVaultBtn').addEventListener('click', () => {
+      storedFame = Math.max(0, Number(document.getElementById('vaultInput').value) || 0);
+      saveVault();
+      calc();
+    });
+    document.getElementById('vaultInput').addEventListener('input', () => {
+      storedFame = Math.max(0, Number(document.getElementById('vaultInput').value) || 0);
+      saveVault();
+      calc();
+    });
+    document.getElementById('resetVaultBtn').addEventListener('click', () => {
+      storedFame = 0;
+      document.getElementById('vaultInput').value = 0;
+      saveVault();
+      calc();
+    });
+
+    // Market Sell Action
+    let toastTimer = null;
+    document.getElementById('marketSellBtn').addEventListener('click', () => {
+      const tinsel = Math.max(0, Number(document.getElementById('tinselNum').value) || 0);
+      const nuggets = Math.max(0, Number(document.getElementById('nuggetNum').value) || 0);
+      const rocks = Math.max(0, Number(document.getElementById('rockNum').value) || 0);
+      const oreFame = (tinsel * 10) + (nuggets * 75) + (rocks * 150);
+
+      if (oreFame <= 0) return;
+
+      storedFame += oreFame;
+      saveVault();
+      document.getElementById('vaultInput').value = storedFame;
+
+      // Clean inventory & reset ore sliders/inputs
+      ['tinsel', 'nugget', 'rock'].forEach(key => {
+        modes[key] = 'single';
+        document.getElementById(key + 'Range').value = 0;
+        document.getElementById(key + 'Num').value = 0;
       });
-      document.getElementById('extraNum').value = 0;
+
+      const toast = document.getElementById('sellToast');
+      toast.textContent = '✅ Sold ore for +' + oreFame.toLocaleString() + ' Fame! Added to Storage & cleared bag.';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ''; }, 4000);
+
+      calc();
+    });
+
+    document.getElementById('resetLootBtn').addEventListener('click', () => {
+      ['tinsel', 'nugget', 'rock'].forEach(key => {
+        modes[key] = 'single';
+        document.getElementById(key + 'Range').value = 0;
+        document.getElementById(key + 'Num').value = 0;
+      });
       document.getElementById('combatNum').value = 0;
       document.getElementById('firstWin').checked = false;
       calc();
     });
 
-    Object.keys(ITEM_CONFIG).forEach(key => {
+    ['tinsel', 'nugget', 'rock'].forEach(key => {
       const r = document.getElementById(key + 'Range');
       const n = document.getElementById(key + 'Num');
-      const baseMax = ITEM_CONFIG[key].baseMax;
+      const cap = STACK_CAPS[key];
 
       r.addEventListener('input', () => {
-        r.max = baseMax;
+        modes[key] = 'single';
         n.value = r.value;
-        setItemMode(key, 'yellow');
         calc();
       });
 
       n.addEventListener('input', () => {
         const val = Math.max(0, Number(n.value) || 0);
-        r.max = Math.max(baseMax, val);
-        r.value = val;
-        setItemMode(key, val === 0 ? 'yellow' : 'purple');
+        modes[key] = val === 0 ? 'single' : 'custom';
+        r.value = Math.min(val, cap);
         calc();
       });
     });
 
-    document.querySelectorAll('[data-target]').forEach(btn => {
+    document.querySelectorAll('.quick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-target');
-        const val = Number(btn.getAttribute('data-val'));
+        const action = btn.getAttribute('data-action');
         const r = document.getElementById(key + 'Range');
         const n = document.getElementById(key + 'Num');
-        r.max = ITEM_CONFIG[key].baseMax;
-        r.value = val;
-        n.value = val;
-        setItemMode(key, 'yellow');
+        const cap = STACK_CAPS[key];
+
+        if (action === 'single') {
+          const val = Number(btn.getAttribute('data-val'));
+          modes[key] = 'single';
+          r.value = val;
+          n.value = val;
+        } else if (action === 'add-stack') {
+          const stackSize = Number(btn.getAttribute('data-stack'));
+          const current = Math.max(0, Number(n.value) || 0);
+          const nextVal = current + stackSize;
+          modes[key] = 'stack';
+          n.value = nextVal;
+          r.value = cap;
+        } else if (action === 'sub-stack') {
+          const stackSize = Number(btn.getAttribute('data-stack'));
+          const current = Math.max(0, Number(n.value) || 0);
+          const nextVal = Math.max(0, current - stackSize);
+          n.value = nextVal;
+          if (nextVal === 0) {
+            modes[key] = 'single';
+            r.value = 0;
+          } else {
+            modes[key] = 'stack';
+            r.value = Math.min(nextVal, cap);
+          }
+        }
         calc();
       });
     });
 
-    document.querySelectorAll('[data-add-target]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-add-target');
-        const addAmt = Number(btn.getAttribute('data-add'));
-        const r = document.getElementById(key + 'Range');
-        const n = document.getElementById(key + 'Num');
-        const baseMax = ITEM_CONFIG[key].baseMax;
-
-        const current = Math.max(0, Number(n.value) || 0);
-        const nextVal = current + addAmt;
-        r.max = Math.max(baseMax, nextVal);
-        r.value = nextVal;
-        n.value = nextVal;
-        setItemMode(key, 'blue');
-        calc();
-      });
-    });
-
-    document.querySelectorAll('[data-sub-target]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-sub-target');
-        const subAmt = Number(btn.getAttribute('data-sub'));
-        const r = document.getElementById(key + 'Range');
-        const n = document.getElementById(key + 'Num');
-        const baseMax = ITEM_CONFIG[key].baseMax;
-
-        const current = Math.max(0, Number(n.value) || 0);
-        const nextVal = Math.max(0, current - subAmt);
-        r.max = Math.max(baseMax, nextVal);
-        r.value = nextVal;
-        n.value = nextVal;
-        setItemMode(key, nextVal === 0 ? 'yellow' : 'blue');
-        calc();
-      });
-    });
-
-    document.getElementById('extraNum').addEventListener('input', calc);
     document.getElementById('combatNum').addEventListener('input', calc);
     document.getElementById('firstWin').addEventListener('change', calc);
+
+    function formatStackBadge(count, cap, mode) {
+      if (mode === 'single') {
+        return '🎚️ ' + count + '/' + cap;
+      }
+      const fullStacks = Math.floor(count / cap);
+      const remainder = count % cap;
+      let text = '';
+      if (fullStacks === 0) {
+        text = count + '/' + cap;
+      } else if (remainder === 0) {
+        text = fullStacks + (fullStacks === 1 ? ' stack' : ' stacks');
+      } else {
+        text = fullStacks + (fullStacks === 1 ? ' stack' : ' stacks') + ' + ' + remainder;
+      }
+      return (mode === 'stack' ? '📦 ' : '⌨️ ') + text;
+    }
+
+    function updateItemVisual(key, count, mult, rate) {
+      const cap = STACK_CAPS[key];
+      const mode = modes[key];
+      const row = document.getElementById(key + 'Row');
+      const modeEl = document.getElementById(key + 'Mode');
+      const fameEl = document.getElementById(key + 'Fame');
+      const barEl = document.getElementById(key + 'Bar');
+
+      row.className = 'row mode-' + mode;
+      modeEl.className = 'mode-pill ' + mode;
+      modeEl.textContent = formatStackBadge(count, cap, mode);
+      fameEl.textContent = '+' + (count * rate * mult).toLocaleString() + ' Fame';
+
+      let fillPct = 0;
+      if (mode === 'single') {
+        fillPct = Math.min(100, (count / cap) * 100);
+      } else if (count > 0) {
+        const rem = count % cap;
+        fillPct = rem === 0 ? 100 : (rem / cap) * 100;
+      }
+      barEl.style.width = fillPct + '%';
+
+      // Update Inventory Slot Visual
+      const capName = key.charAt(0).toUpperCase() + key.slice(1);
+      const slot = document.getElementById('inv' + capName + 'Slot');
+      const qtyEl = document.getElementById('inv' + capName + 'Qty');
+      const stackTag = document.getElementById('inv' + capName + 'Stacks');
+      const pipsEl = document.getElementById('inv' + capName + 'Pips');
+
+      qtyEl.textContent = count.toLocaleString();
+      if (count > 0) {
+        slot.classList.add('active');
+      } else {
+        slot.classList.remove('active');
+      }
+
+      const fullStacks = Math.floor(count / cap);
+      const remainder = count % cap;
+      if (count === 0) {
+        stackTag.textContent = '0 / ' + cap;
+      } else if (fullStacks === 0) {
+        stackTag.textContent = remainder + ' / ' + cap;
+      } else if (remainder === 0) {
+        stackTag.textContent = fullStacks + (fullStacks === 1 ? ' Stack' : ' Stacks');
+      } else {
+        stackTag.textContent = fullStacks + ' Stk + ' + remainder;
+      }
+
+      // Render visual stack blocks (up to 12 pips)
+      pipsEl.innerHTML = '';
+      const maxPips = Math.min(fullStacks, 12);
+      for (let i = 0; i < maxPips; i++) {
+        const p = document.createElement('span');
+        p.className = 'pip';
+        pipsEl.appendChild(p);
+      }
+      if (remainder > 0 && maxPips < 12) {
+        const p = document.createElement('span');
+        p.className = 'pip partial';
+        pipsEl.appendChild(p);
+      }
+    }
 
     function calc() {
       const tinsel = Math.max(0, Number(document.getElementById('tinselNum').value) || 0);
       const nuggets = Math.max(0, Number(document.getElementById('nuggetNum').value) || 0);
       const rocks = Math.max(0, Number(document.getElementById('rockNum').value) || 0);
-      const extra = Math.max(0, Number(document.getElementById('extraNum').value) || 0);
       const combat = Math.max(0, Number(document.getElementById('combatNum').value) || 0);
       const mult = document.getElementById('firstWin').checked ? 2 : 1;
 
-      const tinselPts = tinsel * 10 * mult;
-      const nuggetPts = nuggets * 75 * mult;
-      const rockPts = rocks * 150 * mult;
-      const extraPts = extra * mult;
-      const combatPts = combat * mult;
+      updateItemVisual('tinsel', tinsel, mult, 10);
+      updateItemVisual('nugget', nuggets, mult, 75);
+      updateItemVisual('rock', rocks, mult, 150);
 
-      document.getElementById('tinselStacks').textContent = formatStacks(tinsel, 30);
-      document.getElementById('nuggetStacks').textContent = formatStacks(nuggets, 60);
-      document.getElementById('rockStacks').textContent = formatStacks(rocks, 60);
+      document.getElementById('combatFameBadge').textContent = '+' + (combat * mult).toLocaleString() + ' Fame';
 
-      document.getElementById('tinselFame').textContent = '+' + tinselPts.toLocaleString() + ' Fame';
-      document.getElementById('nuggetFame').textContent = '+' + nuggetPts.toLocaleString() + ' Fame';
-      document.getElementById('rockFame').textContent = '+' + rockPts.toLocaleString() + ' Fame';
-      document.getElementById('extraFame').textContent = '+' + extraPts.toLocaleString() + ' Fame';
-      document.getElementById('combatFame').textContent = '+' + combatPts.toLocaleString() + ' Fame';
+      // Update Current Fame Storage Card
+      document.getElementById('storedFameVal').textContent = storedFame.toLocaleString();
+      document.getElementById('storedFameX2Val').textContent = (storedFame * 2).toLocaleString();
 
-      const raw = (tinsel * 10) + (nuggets * 75) + (rocks * 150) + extra + combat;
+      // Update Inventory Header
+      const totalItems = tinsel + nuggets + rocks;
+      document.getElementById('invTotalItems').textContent = totalItems.toLocaleString() + (totalItems === 1 ? ' item in bag' : ' items in bag');
+
+      // Update Market Card
+      const mktTinsel = tinsel * 10;
+      const mktNugget = nuggets * 75;
+      const mktRock = rocks * 150;
+      const mktTotal = mktTinsel + mktNugget + mktRock;
+
+      document.getElementById('mktTinselCnt').textContent = tinsel.toLocaleString();
+      document.getElementById('mktTinselVal').textContent = '+' + mktTinsel.toLocaleString() + ' Fame';
+      document.getElementById('mktNuggetCnt').textContent = nuggets.toLocaleString();
+      document.getElementById('mktNuggetVal').textContent = '+' + mktNugget.toLocaleString() + ' Fame';
+      document.getElementById('mktRockCnt').textContent = rocks.toLocaleString();
+      document.getElementById('mktRockVal').textContent = '+' + mktRock.toLocaleString() + ' Fame';
+      document.getElementById('mktTotalPayout').textContent = '+' + mktTotal.toLocaleString() + ' Fame';
+
+      const sellBtn = document.getElementById('marketSellBtn');
+      sellBtn.disabled = mktTotal <= 0;
+
+      // Combined Effective Fame (Vault + Inventory + Combat)
+      const raw = storedFame + mktTotal + combat;
       const effective = raw * mult;
-      const rockEq = (raw / 150).toFixed(1);
+      const rockEq = (mktTotal / 150).toFixed(1);
 
       document.getElementById('rawFame').textContent = raw.toLocaleString();
       document.getElementById('totalFame').textContent = effective.toLocaleString();
