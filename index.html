@@ -543,6 +543,79 @@
     .kos-hint { font-size: 0.74rem; font-weight: 700; margin-top: 3px; color: var(--sc, var(--muted)); }
     .kos-date { font-size: 0.74rem; color: #a08683; white-space: nowrap; }
 
+    /* ---------- Gold Fields: mines & portals ---------- */
+    .gf-wrap { display: flex; flex-direction: column; gap: 16px; }
+    .gf-maptabs { margin-top: 14px; }
+    .gf-summary { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .gf-summary .stat-pill b { color: var(--gold); }
+    .gf-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .gf-phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .gf-phase { padding: 12px 14px; border-radius: 12px; background: #15110d; border: 1px solid color-mix(in srgb, var(--pc) 45%, #2a241c); box-shadow: inset 0 0 24px color-mix(in srgb, var(--pc) 8%, transparent); }
+    .gf-phase-title { font-weight: 800; color: #fff; }
+    .gf-phase-title em { font-style: normal; color: var(--pc); margin-left: 6px; font-size: 0.85rem; }
+    .gf-phase-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .gf-rate-lbl { display: flex; align-items: center; gap: 6px; font-size: 0.66rem; letter-spacing: 1.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .gf-rate-lbl svg { width: 20px; height: 24px; color: var(--pc); }
+    .gf-phase input[type="number"] { width: 100%; margin-top: 4px; padding: 6px 8px; font-weight: 800; font-size: 1rem; color: var(--pc); }
+
+    .gf-map-scroll { overflow-x: auto; border-radius: 14px; }
+    .gf-map { position: relative; min-width: 820px; aspect-ratio: 5 / 3; border-radius: 14px; overflow: hidden; border: 2px solid #4a3b28; background: #0d0a07; box-shadow: inset 0 0 60px rgba(0,0,0,0.8); }
+    .gf-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .gf-node { position: absolute; transform: translate(-50%, -50%); width: 108px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; z-index: 2; color: var(--pc); transition: transform 0.15s; outline: none; }
+    .gf-node:hover, .gf-node:focus-visible { transform: translate(-50%, -50%) scale(1.09); z-index: 6; }
+    .gf-owner { font-size: 0.66rem; font-weight: 800; padding: 2px 9px; border-radius: 99px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(10,8,6,0.9); border: 1px solid var(--sc, #4a3b28); color: var(--sc, #a89880); }
+    .gf-node.is-mine .gf-owner { background: var(--gold); color: #161310; border-color: var(--gold); }
+    .gf-icon-wrap { position: relative; width: 66px; height: 82px; }
+    .gf-icon-wrap > svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 7px var(--pc)); }
+    .gf-ring { position: absolute; right: -26px; top: -6px; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--pc) calc(var(--fill) * 1%), #2b241a 0); box-shadow: 0 0 14px color-mix(in srgb, var(--pc) 55%, transparent); }
+    .gf-ring::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #15110d; }
+    .gf-ring span { position: relative; font-size: 0.62rem; font-weight: 800; color: #fff; }
+    .gf-box { min-width: 92px; text-align: center; padding: 3px 8px; border-radius: 7px; background: rgba(10,8,6,0.92); border: 1px solid color-mix(in srgb, var(--pc) 55%, #3a3023); box-shadow: 0 0 12px color-mix(in srgb, var(--pc) 22%, transparent); }
+    .gf-fame { display: block; font-weight: 800; font-size: 0.86rem; color: #fff; font-variant-numeric: tabular-nums; }
+    .gf-fame::before { content: '🏅 '; font-size: 0.7rem; }
+    .gf-time { display: block; font-size: 0.66rem; color: var(--pc); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .gf-node.paused .gf-icon-wrap > svg { filter: grayscale(1) brightness(0.65); }
+    .gf-node.paused svg * { animation-play-state: paused !important; }
+    .gf-node.paused .gf-time::before { content: '⏸ '; }
+    .gf-node.full .gf-box { border-color: var(--gold); animation: gfBox 1.1s ease-in-out infinite; }
+    .gf-node.full .gf-time { color: var(--gold); }
+    .gf-node.full .gf-time::after { content: ' · CLAIM'; }
+    @keyframes gfBox { 0%,100% { box-shadow: 0 0 6px rgba(245,185,66,0.3); } 50% { box-shadow: 0 0 20px rgba(245,185,66,0.9); } }
+    @keyframes gfFlow { from { transform: translateY(0); } to { transform: translateY(18px); } }
+    @keyframes gfBub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+    @keyframes gfBeam { 0%,100% { opacity: 0.12; } 50% { opacity: 0.4; } }
+    @keyframes gfDash { to { stroke-dashoffset: -24; } }
+    @keyframes gfBlink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .gf-flow { animation: gfFlow var(--spd, 1.6s) linear infinite; }
+    .gf-bub { animation: gfBub var(--spd, 1.6s) ease-in infinite; }
+    .gf-beam { animation: gfBeam 2.4s ease-in-out infinite; }
+    .gf-dash { stroke-dasharray: 6 6; animation: gfDash 1.2s linear infinite; }
+    .gf-blink { animation: gfBlink 1.4s ease-in-out infinite; }
+    .gf-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+    .gf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .gf-legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 8px var(--pc); }
+    .gf-terr-row { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 8px; align-items: center; padding: 9px 12px; margin-top: 6px; border-radius: 10px; background: #15110d; border: 1px solid color-mix(in srgb, var(--sc, #4a3b28) 35%, #2a241c); font-size: 0.86rem; }
+    .gf-terr-row.head { background: none; border: none; color: var(--muted); font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; padding-bottom: 0; }
+    .gf-terr-row .nm { font-weight: 800; color: #fff; display: flex; gap: 8px; align-items: center; overflow-wrap: anywhere; }
+    .gf-terr-row b { color: var(--gold); }
+    .gf-edit-top { display: flex; gap: 14px; align-items: center; margin-bottom: 6px; }
+    .gf-edit-top .gf-icon-wrap { width: 50px; height: 64px; color: var(--pc); flex-shrink: 0; }
+    .gf-stepper { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .gf-stepper .gf-ring { position: relative; right: auto; top: auto; width: 70px; height: 70px; }
+    .gf-stepper .gf-ring::before { inset: 7px; }
+    .gf-stepper .gf-ring span { font-size: 1rem; }
+    .gf-stepper > button { width: 42px; height: 42px; font-size: 1.4rem; font-weight: 800; padding: 0; border-radius: 50%; }
+    .gf-readout { text-align: center; margin-top: 6px; font-weight: 800; color: var(--pc); }
+    .gf-two { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .gf-three { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
+    .gf-live { margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+    .gf-live b { color: #fff; }
+    .clan-modal select { width: 100%; padding: 9px 11px; }
+    .gf-modal input[type="number"] { width: 100%; padding: 9px 11px; }
+    .clan-hold { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .clan-hold .hold-rate { color: var(--gold); }
+    @media (max-width: 640px) { .gf-terr-row { grid-template-columns: 1.4fr 1fr 1fr; } .gf-terr-row .rt { display: none; } }
+
     /* Reward icon (the item the election unlocks) */
     .elect-reward { text-align: center; min-width: 92px; }
     .elect-reward img {
@@ -705,6 +778,7 @@
       <button type="button" class="tab-btn active" data-tab="tabCalc">🧮 Fame Calculator</button>
       <button type="button" class="tab-btn" data-tab="tabElections">🗳️ Elections</button>
       <button type="button" class="tab-btn" data-tab="tabClans">🏰 Clan Saloon</button>
+      <button type="button" class="tab-btn" data-tab="tabGold">⛏️ Mines &amp; Portals</button>
     </div>
 
     <div class="tab-panel active" id="tabCalc">
@@ -915,6 +989,45 @@
         </div>
 
         <div class="clan-modal" id="clanModal"><div class="clan-modal-card" id="clanModalCard"></div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tabGold">
+      <div class="gf-wrap">
+        <div class="panel-card gf-head">
+          <div class="clan-head-top">
+            <h1>⛏️ Mines &amp; Portals</h1>
+            <button type="button" class="primary add-clan-btn" id="gfAddMapBtn">＋ Add Map</button>
+          </div>
+          <div class="sub" style="text-align:left; margin:6px 0 0;">Every mine and portal produces Fame every 15 minutes. Click a node on the map to pick its clan, change its phase, edit its Fame or timer, pause it or claim it.</div>
+          <div class="clan-filters gf-maptabs" id="gfMapTabs"></div>
+          <div class="gf-summary" id="gfSummary"></div>
+          <div class="gf-actions">
+            <button type="button" class="primary" id="gfClaimAll">🏅 Claim all (my clan)</button>
+            <button type="button" id="gfPauseAll">⏸ Pause map</button>
+            <button type="button" id="gfResumeAll">▶ Resume map</button>
+            <button type="button" id="gfEditMapBtn">⚙️ Edit map</button>
+          </div>
+          <div class="clan-toast" id="gfToast"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2><span>🏅 Fame per phase</span><span class="clan-count">per 15 minutes · editable</span></h2>
+          <div class="gf-phases" id="gfPhases"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2><span id="gfMapTitle">🗺️ Gold Fields</span><span class="clan-count" id="gfMapMeta"></span></h2>
+          <div class="gf-map-scroll"><div class="gf-map" id="gfMap"></div></div>
+          <div class="gf-legend" id="gfLegend"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2><span>🏰 Territory by clan</span><span class="clan-count">all maps</span></h2>
+          <div id="gfTerritory"></div>
+        </div>
+
+        <div class="clan-modal gf-modal" id="gfModal"><div class="clan-modal-card" id="gfModalCard"></div></div>
       </div>
     </div>
   </div>
@@ -1428,6 +1541,7 @@
 
       // Storage Vault Controls
       el('storedFameInput').value = storedFame;
+      rootDoc.addEventListener('dsFameChanged', () => { el('storedFameInput').value = storedFame; calc(); });
 
       el('setStorageBtn').addEventListener('click', () => {
         storedFame = Math.max(0, Math.floor(Number(el('storedFameInput').value) || 0));
@@ -2047,6 +2161,7 @@
       }, 1000);
     }
 
+    const goldRenderers = new Set();
     // ---------- Clan Saloon ----------
     const CLAN_STATUS = {
       mine:    { label: 'Your Clan', icon: '👑' },
@@ -2085,6 +2200,7 @@
     function saveClanData() {
       try { localStorage.setItem('dinoStormClans', JSON.stringify(clanData)); } catch (e) {}
       Array.from(clanRenderers).forEach(fn => fn());
+      Array.from(goldRenderers).forEach(fn => fn());
     }
 
     // Members of "my clan" count as allies
@@ -2227,6 +2343,7 @@
             '<span class="stat-pill">👥 ' + mine.members.length + ' member' + (mine.members.length === 1 ? '' : 's') + '</span>' +
             '<span class="stat-pill">🤝 ' + allies + ' allied clan' + (allies === 1 ? '' : 's') + '</span>' +
             '<span class="stat-pill">⚔️ ' + enemies + ' enemy clan' + (enemies === 1 ? '' : 's') + '</span>' +
+            '<span class="stat-pill">⛏️ ' + clanHoldings(mine.id).mines + ' mines · 🌀 ' + clanHoldings(mine.id).portals + ' portals</span>' +
             '<span class="stat-pill">☠ ' + clanData.kos.length + ' on KOS</span>' +
           '</div></div>' +
           '<div class="clan-hero-actions"></div>');
@@ -2259,6 +2376,7 @@
             '<div class="clan-name">' + clanEsc(c.name) + '</div>' +
             '<div class="clan-motto">' + clanEsc(c.motto || 'No motto yet.') + '</div>' +
             '<div class="clan-chips">' + (chips || '<span class="m-chip more">No members yet</span>') + '</div>' +
+            '<div class="clan-hold">' + clanHoldHtml(c.id) + '</div>' +
             '<div class="clan-foot"><span>👥 ' + c.members.length + ' member' + (c.members.length === 1 ? '' : 's') + '</span></div>' +
           '</div>');
         const open = mk('button', '', 'Open roster');
@@ -2443,7 +2561,7 @@
             '<div class="roster-avatar">' + clanEsc(clan.name.charAt(0).toUpperCase()) + '</div>' +
             '<div class="roster-title"><div class="modal-title">' + clanEsc(clan.name) + '</div>' +
               '<div class="roster-meta">' + (clan.status === 'mine' ? '<span class="st-pill st-mine">👑 Your clan</span>' : pillHtml(clan.status)) +
-              '<span>👥 ' + clan.members.length + ' member' + (clan.members.length === 1 ? '' : 's') + '</span></div></div>' +
+              '<span>👥 ' + clan.members.length + ' member' + (clan.members.length === 1 ? '' : 's') + '</span>' + clanHoldHtml(clan.id) + '</div></div>' +
             '<button type="button" class="icon-btn" data-act="close">✕</button>' +
           '</div>' +
           '<div class="roster-note st-' + group + '">Everyone you add here is marked <b>' + gs.icon + ' ' + gs.label + '</b>.</div>' +
@@ -2534,10 +2652,481 @@
       renderAll();
     }
 
+    // ---------- Gold Fields: mines & portals ----------
+    const GF_PHASES = [
+      { name: 'Basic',     pct: 50,  color: '#4ade80' },
+      { name: 'Good',      pct: 100, color: '#facc15' },
+      { name: 'Very Good', pct: 200, color: '#fb923c' },
+      { name: 'Excellent', pct: 400, color: '#e879f9' }
+    ];
+    const GF_KIND = { mine: { label: 'Mine', icon: '⛏️', plural: 'mines' }, portal: { label: 'Portal', icon: '🌀', plural: 'portals' } };
+    const GF_TICK = 15 * MIN;
+    const GF_DEFAULT_RATES = { portal: [200, 300, 600, 1200], mine: [260, 400, 800, 1600] };
+
+    function gfRng(seed) {
+      return function () {
+        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function gfNode(kind, x, y) {
+      return { id: clanUid('n_'), kind: kind, x: x, y: y, owner: '', phase: 1, banked: 0, elapsed: 0, since: Date.now(), paused: false };
+    }
+    function gfLayout(count, seed) {
+      const rnd = gfRng(seed);
+      const cols = Math.max(1, Math.ceil(Math.sqrt(count * 1.7)));
+      const rows = Math.max(1, Math.ceil(count / cols));
+      const cells = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([r, c]);
+      for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+      return cells.slice(0, count).map(rc => ({
+        x: 11 + (rc[1] + 0.5) / cols * 78 + (rnd() - 0.5) * (78 / cols) * 0.45,
+        y: 17 + (rc[0] + 0.5) / rows * 66 + (rnd() - 0.5) * (66 / rows) * 0.4
+      }));
+    }
+    function gfMakeMap(name, mines, portals, seed) {
+      const rnd = gfRng(seed + 99);
+      const kinds = [];
+      for (let i = 0; i < mines; i++) kinds.push('mine');
+      for (let i = 0; i < portals; i++) kinds.push('portal');
+      for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+      const pos = gfLayout(kinds.length, seed);
+      return { id: clanUid('m_'), name: name, seed: seed, nodes: kinds.map((k, i) => gfNode(k, pos[i].x, pos[i].y)) };
+    }
+    function loadGf() {
+      try {
+        const d = JSON.parse(localStorage.getItem('dinoStormGold'));
+        if (d && Array.isArray(d.maps) && d.maps.length && d.rates) return d;
+      } catch (e) {}
+      const m = gfMakeMap('Gold Fields', 6, 4, 7);
+      const d = { rates: JSON.parse(JSON.stringify(GF_DEFAULT_RATES)), maps: [m], active: m.id };
+      try { localStorage.setItem('dinoStormGold', JSON.stringify(d)); } catch (e) {}
+      return d;
+    }
+    let gfData = loadGf();
+
+    function gfRate(kind, phase) { return Number(gfData.rates[kind][phase]) || 0; }
+    function gfRun(n, now) {
+      const r = n.elapsed + (n.since && !n.paused ? now - n.since : 0);
+      return Math.min(Math.max(r, 0), DAY);
+    }
+    function gfFame(n, now) { return n.banked + gfRate(n.kind, n.phase) * (gfRun(n, now) - n.elapsed) / GF_TICK; }
+    function gfCp(n) {
+      const now = Date.now();
+      const f = gfFame(n, now), r = gfRun(n, now);
+      n.banked = f; n.elapsed = r; n.since = n.paused ? null : now;
+    }
+    function gfTime(n, now) {
+      const r = gfRun(n, now);
+      if (r >= DAY) return 'Day 1';
+      const s = Math.floor(r / 1000), p = (v) => (v < 10 ? '0' : '') + v;
+      return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
+    }
+    function gfFmt(v) { return Math.floor(v).toLocaleString(); }
+    function clanHoldings(id) {
+      let mines = 0, portals = 0, rate = 0;
+      gfData.maps.forEach(m => m.nodes.forEach(n => {
+        if (n.owner !== id) return;
+        if (n.kind === 'mine') mines++; else portals++;
+        if (!n.paused) rate += gfRate(n.kind, n.phase);
+      }));
+      return { mines: mines, portals: portals, rate: rate };
+    }
+    function clanHoldHtml(id) {
+      const h = clanHoldings(id);
+      return '<span>⛏️ ' + h.mines + ' mine' + (h.mines === 1 ? '' : 's') + '</span><span>🌀 ' + h.portals + ' portal' + (h.portals === 1 ? '' : 's') + '</span>' +
+        (h.rate ? '<span class="hold-rate">⚡ +' + h.rate.toLocaleString() + ' / 15 min</span>' : '');
+    }
+    const goldDocs = new Set();
+    function saveGf() {
+      try { localStorage.setItem('dinoStormGold', JSON.stringify(gfData)); } catch (e) {}
+      Array.from(goldRenderers).forEach(fn => fn());
+      Array.from(clanRenderers).forEach(fn => fn());
+    }
+    function gfDeposit(amount) {
+      storedFame += amount;
+      saveStoredFame();
+      goldDocs.forEach(d => d.dispatchEvent(new Event('dsFameChanged')));
+    }
+
+    function gfMineSvg() {
+      return '<svg viewBox="0 -10 64 90" aria-hidden="true">' +
+        '<path class="gf-beam" d="M25 6 L39 6 L52 -10 L12 -10Z" fill="currentColor"/>' +
+        '<path d="M6 77 L13 64 H51 L58 77Z" fill="#4a3a28"/><path d="M13 64 H51 L49 60 H15Z" fill="#6a5438"/>' +
+        '<path d="M19 36 L11 60 M45 36 L53 60" stroke="#5b4a35" stroke-width="3.5" fill="none"/>' +
+        '<rect x="19" y="34" width="26" height="26" rx="2" fill="#3d3022"/>' +
+        '<rect x="22" y="6" width="20" height="52" rx="4" fill="#2a2118" stroke="#6b5640" stroke-width="2"/>' +
+        '<svg x="25" y="9" width="14" height="46" overflow="hidden"><rect width="14" height="46" fill="currentColor" opacity=".2"/>' +
+        '<g class="gf-flow"><rect y="-18" width="14" height="9" fill="currentColor" opacity=".5"/><rect y="0" width="14" height="9" fill="currentColor" opacity=".5"/><rect y="18" width="14" height="9" fill="currentColor" opacity=".5"/><rect y="36" width="14" height="9" fill="currentColor" opacity=".5"/></g>' +
+        '<circle class="gf-bub" cx="4" cy="44" r="1.7" fill="#fff" opacity=".8"/><circle class="gf-bub" cx="9" cy="44" r="1.3" fill="#fff" style="animation-delay:.5s"/><circle class="gf-bub" cx="6.5" cy="44" r="1.5" fill="#fff" style="animation-delay:1s"/></svg>' +
+        '<path d="M20 8 L24 1 H40 L44 8Z" fill="#5b4a35"/><path d="M28 1 L26 -6 M36 1 L38 -6" stroke="#6b5640" stroke-width="1.5"/>' +
+        '<circle cx="32" cy="67" r="3.2" fill="currentColor"/><circle cx="32" cy="67" r="6" fill="none" stroke="currentColor" opacity=".5" class="gf-blink"/></svg>';
+    }
+    function gfPortalSvg() {
+      return '<svg viewBox="0 -4 64 84" aria-hidden="true">' +
+        '<path class="gf-beam" d="M10 8 L54 8 L44 70 L20 70Z" fill="currentColor"/>' +
+        '<path d="M8 12 Q5 30 23 34 M56 12 Q59 30 41 34" stroke="#5b6a74" stroke-width="2" fill="none"/>' +
+        '<rect x="22" y="30" width="20" height="42" fill="#4a3b2a"/><path d="M22 30 L42 72 M42 30 L22 72" stroke="#6a5438" stroke-width="2"/>' +
+        '<rect x="26" y="20" width="12" height="14" rx="3" fill="#2f3a42" stroke="currentColor" stroke-width="1.5"/><circle cx="32" cy="27" r="2.6" fill="currentColor" class="gf-blink"/>' +
+        '<ellipse cx="32" cy="8" rx="27" ry="8" fill="none" stroke="#2b3a44" stroke-width="6.5"/><ellipse cx="32" cy="8" rx="27" ry="8" fill="none" stroke="currentColor" stroke-width="3"/>' +
+        '<ellipse class="gf-dash" cx="32" cy="8" rx="21" ry="5.2" fill="none" stroke="currentColor" stroke-width="1.3"/>' +
+        '<rect x="44" y="46" width="14" height="10" rx="1.5" fill="#101c22" stroke="#6b5640"/><circle class="gf-blink" cx="51" cy="51" r="3" fill="currentColor"/>' +
+        '<path d="M8 77 L14 71 H50 L56 77Z" fill="#4a3a28"/><ellipse class="gf-blink" cx="32" cy="75" rx="22" ry="3" fill="none" stroke="currentColor"/></svg>';
+    }
+    function gfIcon(kind) { return kind === 'mine' ? gfMineSvg() : gfPortalSvg(); }
+
+    function gfBgSvg(map) {
+      const rnd = gfRng(map.seed || 3);
+      const pts = map.nodes.map(n => [n.x * 10, n.y * 6]);
+      let s = '<svg class="gf-bg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<defs><radialGradient id="gfRock" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1e150b"/><stop offset="1" stop-color="#070503"/></radialGradient></defs>' +
+        '<rect width="1000" height="600" fill="url(#gfRock)"/>';
+      for (let i = 0; i < 90; i++) s += '<circle cx="' + (rnd() * 1000).toFixed(0) + '" cy="' + (rnd() * 600).toFixed(0) + '" r="' + (1 + rnd() * 3).toFixed(1) + '" fill="#2a1d0e" opacity="' + (0.3 + rnd() * 0.5).toFixed(2) + '"/>';
+      // connect every node to its nearest neighbours so the tunnels form a network
+      const links = [], seen = {};
+      const addLink = (a, b) => { const k = a < b ? a + '-' + b : b + '-' + a; if (!seen[k] && a !== b) { seen[k] = 1; links.push([a, b]); } };
+      pts.forEach((p, i) => {
+        const near = pts.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), j]).filter(x => x[1] !== i).sort((a, b) => a[0] - b[0]);
+        near.slice(0, 2).forEach(x => addLink(i, x[1]));
+      });
+      let d = '';
+      links.forEach(l => {
+        const a = pts[l[0]], b = pts[l[1]];
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+        const len = Math.hypot(dx, dy) || 1, off = (rnd() - 0.5) * len * 0.5;
+        d += 'M' + a[0].toFixed(0) + ' ' + a[1].toFixed(0) + ' Q' + (mx - dy / len * off).toFixed(0) + ' ' + (my + dx / len * off).toFixed(0) + ' ' + b[0].toFixed(0) + ' ' + b[1].toFixed(0) + ' ';
+      });
+      pts.forEach(p => { d += 'M' + p[0].toFixed(0) + ' ' + p[1].toFixed(0) + ' l0.1 0 '; });
+      s += '<path d="' + d + '" fill="none" stroke="#33230f" stroke-width="66" stroke-linecap="round"/>' +
+        '<path d="' + d + '" fill="none" stroke="#a87626" stroke-width="52" stroke-linecap="round"/>' +
+        '<path d="' + d + '" fill="none" stroke="#d7a33d" stroke-width="44" stroke-linecap="round"/>' +
+        '<path d="' + d + '" fill="none" stroke="#f1cf80" stroke-width="40" stroke-linecap="round" stroke-dasharray="1 11" opacity=".5"/>';
+      pts.forEach(p => { s += '<circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="60" fill="#2b1d0d" stroke="#d7a33d" stroke-width="6"/>'; });
+      s += '<text x="978" y="580" text-anchor="end" font-size="34" font-weight="800" fill="#f5b942" opacity=".18" font-family="sans-serif">' + clanEsc(map.name.toUpperCase()) + '</text></svg>';
+      return s;
+    }
+
+    const goldRendererSetup = true;
+    function setupGold(rootDoc) {
+      const el = (id) => rootDoc.getElementById(id);
+      if (!el('gfMap')) return;
+      let modal = null, toastTimer = null;
+      goldDocs.add(rootDoc);
+
+      function mk(tag, cls, html) {
+        const n = rootDoc.createElement(tag);
+        if (tag === 'button') n.type = 'button';
+        if (cls) n.className = cls;
+        if (html !== undefined) n.innerHTML = html;
+        return n;
+      }
+      function toast(msg, warn) {
+        const t = el('gfToast');
+        t.textContent = msg; t.classList.toggle('warn', !!warn);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { t.textContent = ''; }, 7000);
+      }
+      const myClan = () => clanData.clans.find(c => c.status === 'mine') || null;
+      const ownerOf = (n) => n.owner ? (clanData.clans.find(c => c.id === n.owner) || null) : null;
+      const activeMap = () => gfData.maps.find(m => m.id === gfData.active) || gfData.maps[0];
+      const labelOf = (map, n) => GF_KIND[n.kind].label + ' ' + (map.nodes.filter(x => x.kind === n.kind).indexOf(n) + 1);
+      const isMine = (n) => { const c = ownerOf(n), m = myClan(); return !!(c && m && c.id === m.id); };
+
+      function claimNode(n) {
+        const now = Date.now();
+        const f = Math.floor(gfFame(n, now));
+        const added = isMine(n) ? f : 0;
+        if (added) gfDeposit(added);
+        n.banked = 0; n.elapsed = 0; n.since = n.paused ? null : now;
+        return { fame: f, added: added };
+      }
+
+      // ----- header -----
+      function renderTabs() {
+        const box = el('gfMapTabs'); box.innerHTML = '';
+        gfData.maps.forEach(m => {
+          const b = mk('button', 'filter-chip f-all' + (m.id === activeMap().id ? ' active' : ''), '🗺️ ' + clanEsc(m.name) + ' <b>' + m.nodes.length + '</b>');
+          b.addEventListener('click', () => { gfData.active = m.id; saveGf(); });
+          box.appendChild(b);
+        });
+      }
+      function renderSummary() {
+        const me = myClan();
+        const box = el('gfSummary');
+        if (!me) { box.innerHTML = '<span class="stat-pill">👑 No clan set as "My clan" yet – claimed Fame only goes to the vault for your own clan</span>'; return; }
+        const h = clanHoldings(me.id);
+        box.innerHTML = '<span class="stat-pill">👑 <b>' + clanEsc(me.name) + '</b></span>' +
+          '<span class="stat-pill">⛏️ <b>' + h.mines + '</b> mine' + (h.mines === 1 ? '' : 's') + '</span>' +
+          '<span class="stat-pill">🌀 <b>' + h.portals + '</b> portal' + (h.portals === 1 ? '' : 's') + '</span>' +
+          '<span class="stat-pill">⚡ <b>+' + h.rate.toLocaleString() + '</b> / 15 min</span>' +
+          '<span class="stat-pill">🏅 Claimable <b data-role="claimable">0</b></span>';
+      }
+      function myClaimable(now) {
+        let t = 0;
+        gfData.maps.forEach(m => m.nodes.forEach(n => { if (isMine(n)) t += gfFame(n, now); }));
+        return t;
+      }
+
+      // ----- phases (editable rates) -----
+      function renderPhases() {
+        const box = el('gfPhases'); box.innerHTML = '';
+        GF_PHASES.forEach((p, i) => {
+          const card = mk('div', 'gf-phase', '<div class="gf-phase-title">' + p.name + '<em>' + p.pct + '%</em></div><div class="gf-phase-cols"></div>');
+          card.style.setProperty('--pc', p.color);
+          const cols = card.querySelector('.gf-phase-cols');
+          ['portal', 'mine'].forEach(k => {
+            const c = mk('div', '', '<div class="gf-rate-lbl">' + gfIcon(k) + GF_KIND[k].label + '</div>');
+            const inp = mk('input'); inp.type = 'number'; inp.min = 0; inp.value = gfData.rates[k][i];
+            inp.addEventListener('change', () => {
+              gfData.maps.forEach(m => m.nodes.forEach(gfCp));
+              gfData.rates[k][i] = Math.max(0, Math.floor(Number(inp.value) || 0));
+              saveGf();
+            });
+            c.appendChild(inp); cols.appendChild(c);
+          });
+          box.appendChild(card);
+        });
+      }
+
+      // ----- map -----
+      function renderMap() {
+        const map = activeMap();
+        const now = Date.now();
+        const box = el('gfMap');
+        box.innerHTML = gfBgSvg(map);
+        const mines = map.nodes.filter(n => n.kind === 'mine').length, portals = map.nodes.length - mines;
+        el('gfMapTitle').textContent = '🗺️ ' + map.name;
+        el('gfMapMeta').textContent = mines + ' mines · ' + portals + ' portals';
+        map.nodes.forEach(n => {
+          const ph = GF_PHASES[n.phase], c = ownerOf(n);
+          const node = mk('div', 'gf-node kind-' + n.kind + (n.paused ? ' paused' : '') + (gfRun(n, now) >= DAY ? ' full' : '') + (isMine(n) ? ' is-mine' : '') + (c ? ' st-' + c.status : ''),
+            '<div class="gf-owner">' + (c ? clanEsc(c.name) : 'Unclaimed') + '</div>' +
+            '<div class="gf-icon-wrap">' + gfIcon(n.kind) + '<div class="gf-ring" style="--fill:' + ((n.phase + 1) * 25) + '"><span>' + ph.pct + '%</span></div></div>' +
+            '<div class="gf-box"><span class="gf-fame" data-nid="' + n.id + '" data-role="fame">' + gfFmt(gfFame(n, now)) + '</span><span class="gf-time" data-nid="' + n.id + '" data-role="time">' + gfTime(n, now) + '</span></div>');
+          node.dataset.nid = n.id; node.dataset.role = 'node';
+          node.style.left = n.x + '%'; node.style.top = n.y + '%';
+          node.style.setProperty('--pc', ph.color);
+          node.style.setProperty('--spd', (1.9 - n.phase * 0.4) + 's');
+          node.title = labelOf(map, n) + ' – click to manage';
+          node.tabIndex = 0; node.setAttribute('role', 'button');
+          node.addEventListener('click', () => openNode(n.id));
+          node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); } });
+          box.appendChild(node);
+        });
+        el('gfLegend').innerHTML = GF_PHASES.map(p => '<span style="--pc:' + p.color + '"><i></i>' + p.name + ' ' + p.pct + '%</span>').join('') +
+          '<span>⭕ Ring = phase</span><span>🏅 Box = Fame produced</span>';
+      }
+
+      // ----- territory -----
+      function renderTerritory() {
+        const box = el('gfTerritory'); box.innerHTML = '';
+        box.appendChild(mk('div', 'gf-terr-row head', '<span>Clan</span><span>Mines</span><span>Portals</span><span class="rt">Fame / 15 min</span>'));
+        const order = { mine: 0, ally: 1, neutral: 2, enemy: 3 };
+        clanData.clans.slice().sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name)).forEach(c => {
+          const h = clanHoldings(c.id);
+          box.appendChild(mk('div', 'gf-terr-row st-' + c.status,
+            '<span class="nm"><span class="st-pill st-' + c.status + '">' + CLAN_STATUS[c.status].icon + '</span>' + clanEsc(c.name) + '</span><span><b>' + h.mines + '</b></span><span><b>' + h.portals + '</b></span><span class="rt">+' + h.rate.toLocaleString() + '</span>'));
+        });
+        let um = 0, up = 0;
+        gfData.maps.forEach(m => m.nodes.forEach(n => { if (!ownerOf(n)) { if (n.kind === 'mine') um++; else up++; } }));
+        box.appendChild(mk('div', 'gf-terr-row', '<span class="nm">🏳️ Unclaimed</span><span><b>' + um + '</b></span><span><b>' + up + '</b></span><span class="rt">–</span>'));
+        if (!clanData.clans.length) box.appendChild(mk('div', 'clan-empty', 'Add clans in the Clan Saloon tab, then pick who owns each mine and portal.'));
+      }
+
+      // ----- modals -----
+      function closeModal() { modal = null; el('gfModal').classList.remove('open'); el('gfModalCard').innerHTML = ''; }
+      function showModal() { el('gfModal').classList.add('open'); }
+      function openNode(id) { modal = { type: 'node', id: id }; buildNode(); showModal(); }
+
+      function buildNode() {
+        const map = activeMap();
+        const n = map.nodes.find(x => x.id === modal.id);
+        if (!n) { closeModal(); return; }
+        const ph = GF_PHASES[n.phase], now = Date.now();
+        const card = el('gfModalCard');
+        const clans = clanData.clans.slice().sort((a, b) => a.name.localeCompare(b.name));
+        card.style.setProperty('--pc', ph.color);
+        card.innerHTML =
+          '<div class="modal-head"><div class="gf-edit-top"><div class="gf-icon-wrap">' + gfIcon(n.kind) + '</div><div><div class="modal-title">' + labelOf(map, n) + '</div><div class="roster-meta">' + clanEsc(map.name) + ' · +' + gfRate(n.kind, n.phase).toLocaleString() + ' Fame / 15 min</div></div></div><button type="button" class="icon-btn" data-act="close">✕</button></div>' +
+          '<label class="f-label">Owned by</label><select id="gfOwner"><option value="">🏳️ Unclaimed</option>' +
+            clans.map(c => '<option value="' + c.id + '"' + (c.id === n.owner ? ' selected' : '') + '>' + CLAN_STATUS[c.status].icon + ' ' + clanEsc(c.name) + '</option>').join('') + '</select>' +
+          (clans.length ? '' : '<div class="f-hint" style="margin-top:6px;">No clans yet – add some in the Clan Saloon tab.</div>') +
+          '<label class="f-label">Phase</label><div class="gf-stepper"><button type="button" id="gfDown">−</button><div class="gf-ring" style="--fill:' + ((n.phase + 1) * 25) + '"><span>' + ph.pct + '%</span></div><button type="button" id="gfUp">+</button></div>' +
+          '<div class="gf-readout">' + ph.name + ' · ' + ph.pct + '%</div>' +
+          '<div class="status-picker" id="gfPhasePick" style="margin-top:10px;"></div>' +
+          '<label class="f-label">Fame produced <span class="f-hint">edit the amount</span></label><div class="gf-two"><input type="number" id="gfFameIn" min="0" value="' + Math.floor(gfFame(n, now)) + '"><button type="button" id="gfFameSet">Set</button></div>' +
+          '<label class="f-label">Timer <span class="f-hint">hours · minutes (24 h = Day 1)</span></label><div class="gf-three"><input type="number" id="gfH" min="0" max="24" value="' + Math.floor(gfRun(n, now) / HOUR) + '"><input type="number" id="gfM" min="0" max="59" value="' + Math.floor(gfRun(n, now) % HOUR / MIN) + '"><button type="button" id="gfTimerSet">Set</button></div>' +
+          '<div class="gf-live">Now: <b data-nid="' + n.id + '" data-role="fame">' + gfFmt(gfFame(n, now)) + '</b> Fame · <b data-nid="' + n.id + '" data-role="time">' + gfTime(n, now) + '</b></div>' +
+          '<div class="f-error" id="gfMsg"></div>' +
+          '<div class="modal-actions"><button type="button" id="gfPause">' + (n.paused ? '▶ Resume' : '⏸ Pause') + '</button><button type="button" class="primary" id="gfClaim">🏅 Claim</button><span style="flex:1"></span><button type="button" data-act="close">Close</button></div>';
+
+        card.querySelectorAll('[data-act="close"]').forEach(b => b.addEventListener('click', closeModal));
+        const pick = card.querySelector('#gfPhasePick');
+        pick.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        GF_PHASES.forEach((p, i) => {
+          const b = mk('button', 'sp-btn' + (n.phase === i ? ' active' : ''), '<span>' + p.name + '</span><span style="font-weight:800">' + p.pct + '%</span>');
+          b.style.setProperty('--sc', p.color);
+          b.addEventListener('click', () => setPhase(n, i));
+          pick.appendChild(b);
+        });
+        const setPhase = (node, p) => { p = Math.max(0, Math.min(3, p)); if (p === node.phase) return; gfCp(node); node.phase = p; saveGf(); buildNode(); };
+        card.querySelector('#gfDown').addEventListener('click', () => setPhase(n, n.phase - 1));
+        card.querySelector('#gfUp').addEventListener('click', () => setPhase(n, n.phase + 1));
+        card.querySelector('#gfOwner').addEventListener('change', (e) => { n.owner = e.target.value; saveGf(); buildNode(); });
+        card.querySelector('#gfFameSet').addEventListener('click', () => {
+          gfCp(n); n.banked = Math.max(0, Math.floor(Number(card.querySelector('#gfFameIn').value) || 0)); saveGf(); buildNode();
+        });
+        card.querySelector('#gfTimerSet').addEventListener('click', () => {
+          const h = Math.max(0, Number(card.querySelector('#gfH').value) || 0), m = Math.max(0, Number(card.querySelector('#gfM').value) || 0);
+          gfCp(n); n.elapsed = Math.min(DAY, Math.floor(h * HOUR + m * MIN)); saveGf(); buildNode();
+        });
+        card.querySelector('#gfPause').addEventListener('click', () => {
+          gfCp(n); n.paused = !n.paused; n.since = n.paused ? null : Date.now(); saveGf(); buildNode();
+        });
+        card.querySelector('#gfClaim').addEventListener('click', () => {
+          const r = claimNode(n);
+          saveGf(); buildNode();
+          const msg = el('gfMsg');
+          msg.style.color = r.added ? '#6ee7a4' : '#fbbf24';
+          msg.textContent = r.added ? '+' + r.fame.toLocaleString() + ' Fame added to your Storage Vault. Timer restarted.' : (r.fame.toLocaleString() + ' Fame collected – not added to the vault because this ' + GF_KIND[n.kind].label.toLowerCase() + ' is not owned by your clan. Timer restarted.');
+        });
+      }
+
+      function buildMapForm(isEdit) {
+        const map = isEdit ? activeMap() : null;
+        const mines = map ? map.nodes.filter(n => n.kind === 'mine').length : 4;
+        const portals = map ? map.nodes.length - mines : 3;
+        const card = el('gfModalCard');
+        card.style.removeProperty('--pc');
+        card.innerHTML =
+          '<div class="modal-head"><div class="modal-title">' + (isEdit ? '⚙️ Edit Map' : '＋ Add Map') + '</div><button type="button" class="icon-btn" data-act="close">✕</button></div>' +
+          '<label class="f-label">Map name</label><input type="text" id="mfName" maxlength="30" placeholder="e.g. Gold Fields" value="' + clanEsc(map ? map.name : '') + '">' +
+          '<label class="f-label">⛏️ Mines</label><input type="number" id="mfMines" min="0" max="30" value="' + mines + '">' +
+          '<label class="f-label">🌀 Portals</label><input type="number" id="mfPortals" min="0" max="30" value="' + portals + '">' +
+          '<div class="f-hint" style="margin-top:8px;">' + (isEdit ? 'Raising a number adds nodes to the map, lowering it removes the newest ones.' : 'Nodes are laid out on a generated cave map. You can reshuffle the layout later.') + '</div>' +
+          '<div class="f-error" id="mfErr"></div>' +
+          '<div class="modal-actions">' + (isEdit ? '<button type="button" id="mfShuffle">🎲 Shuffle layout</button>' + (gfData.maps.length > 1 ? '<button type="button" class="danger" id="mfDel">🗑 Delete map</button>' : '') : '') +
+          '<span style="flex:1"></span><button type="button" data-act="close">Cancel</button><button type="button" class="primary" id="mfSave">' + (isEdit ? 'Save' : 'Add Map') + '</button></div>';
+        card.querySelectorAll('[data-act="close"]').forEach(b => b.addEventListener('click', closeModal));
+        function read() {
+          const name = card.querySelector('#mfName').value.trim();
+          const m = Math.max(0, Math.min(30, Math.floor(Number(card.querySelector('#mfMines').value) || 0)));
+          const p = Math.max(0, Math.min(30, Math.floor(Number(card.querySelector('#mfPortals').value) || 0)));
+          const err = card.querySelector('#mfErr');
+          if (!name) { err.textContent = 'Give the map a name.'; return null; }
+          if (!m && !p) { err.textContent = 'Add at least one mine or portal.'; return null; }
+          if (gfData.maps.some(x => x.name.toLowerCase() === name.toLowerCase() && (!map || x.id !== map.id))) { err.textContent = 'A map with that name already exists.'; return null; }
+          return { name: name, m: m, p: p };
+        }
+        function save() {
+          const v = read(); if (!v) return;
+          if (!isEdit) {
+            const nm = gfMakeMap(v.name, v.m, v.p, Math.floor(Math.random() * 90000) + 1);
+            gfData.maps.push(nm); gfData.active = nm.id;
+            closeModal(); saveGf(); toast('Added map ' + v.name + ' with ' + v.m + ' mines and ' + v.p + ' portals.');
+            return;
+          }
+          map.name = v.name;
+          [['mine', v.m], ['portal', v.p]].forEach(kp => {
+            let have = map.nodes.filter(n => n.kind === kp[0]);
+            while (have.length > kp[1]) { const last = have.pop(); map.nodes.splice(map.nodes.indexOf(last), 1); }
+            const rnd = gfRng(Date.now() % 100000 + have.length);
+            while (have.length < kp[1]) {
+              let best = null, bd = -1;
+              for (let t = 0; t < 40; t++) {
+                const x = 9 + rnd() * 82, y = 15 + rnd() * 70;
+                const dmin = map.nodes.reduce((a, o) => Math.min(a, Math.hypot((x - o.x) * 1.0, (y - o.y) * 1.67)), 999);
+                if (dmin > bd) { bd = dmin; best = [x, y]; }
+              }
+              const nn = gfNode(kp[0], best[0], best[1]);
+              map.nodes.push(nn); have.push(nn);
+            }
+          });
+          closeModal(); saveGf(); toast('Saved ' + v.name + '.');
+        }
+        card.querySelector('#mfSave').addEventListener('click', save);
+        card.querySelector('#mfName').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+        const sh = card.querySelector('#mfShuffle');
+        if (sh) sh.addEventListener('click', () => {
+          map.seed = Math.floor(Math.random() * 90000) + 1;
+          const pos = gfLayout(map.nodes.length, map.seed);
+          map.nodes.forEach((n, i) => { n.x = pos[i].x; n.y = pos[i].y; });
+          closeModal(); saveGf(); toast('Layout shuffled.');
+        });
+        const del = card.querySelector('#mfDel');
+        if (del) {
+          let armed = false;
+          del.addEventListener('click', () => {
+            if (!armed) { armed = true; del.textContent = 'Click again to delete'; setTimeout(() => { armed = false; del.textContent = '🗑 Delete map'; }, 3500); return; }
+            const gone = map.name;
+            gfData.maps = gfData.maps.filter(x => x.id !== map.id);
+            gfData.active = gfData.maps[0].id;
+            closeModal(); saveGf(); toast('Deleted map ' + gone + '.', true);
+          });
+        }
+        setTimeout(() => card.querySelector('#mfName').focus(), 0);
+      }
+
+      // ----- wiring -----
+      el('gfAddMapBtn').addEventListener('click', () => { modal = { type: 'map' }; buildMapForm(false); showModal(); });
+      el('gfEditMapBtn').addEventListener('click', () => { modal = { type: 'map' }; buildMapForm(true); showModal(); });
+      el('gfPauseAll').addEventListener('click', () => {
+        const map = activeMap();
+        map.nodes.forEach(n => { if (!n.paused) { gfCp(n); n.paused = true; n.since = null; } });
+        saveGf(); toast('All nodes on ' + map.name + ' paused.');
+      });
+      el('gfResumeAll').addEventListener('click', () => {
+        const map = activeMap();
+        map.nodes.forEach(n => { if (n.paused) { gfCp(n); n.paused = false; n.since = Date.now(); } });
+        saveGf(); toast('All nodes on ' + map.name + ' running.');
+      });
+      el('gfClaimAll').addEventListener('click', () => {
+        const me = myClan();
+        if (!me) { toast('Set one clan as "My clan" in the Clan Saloon first.', true); return; }
+        let total = 0, count = 0;
+        gfData.maps.forEach(m => m.nodes.forEach(n => { if (isMine(n)) { total += claimNode(n).added; count++; } }));
+        saveGf();
+        toast(count ? '🏅 +' + total.toLocaleString() + ' Fame from ' + count + ' node' + (count === 1 ? '' : 's') + ' added to your Storage Vault.' : 'Your clan does not own any mine or portal yet.', !count);
+      });
+      el('gfModal').addEventListener('mousedown', (e) => { if (e.target === el('gfModal')) closeModal(); });
+      rootDoc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal) closeModal(); });
+
+      function tick() {
+        const w = rootDoc.defaultView;
+        if (!w || w.closed) { w && w.clearInterval(iv); goldDocs.delete(rootDoc); goldRenderers.delete(renderer); return; }
+        const now = Date.now(), idx = {};
+        gfData.maps.forEach(m => m.nodes.forEach(n => { idx[n.id] = n; }));
+        rootDoc.querySelectorAll('[data-nid]').forEach(e => {
+          const n = idx[e.dataset.nid]; if (!n) return;
+          const r = e.dataset.role;
+          if (r === 'fame') e.textContent = gfFmt(gfFame(n, now));
+          else if (r === 'time') e.textContent = gfTime(n, now);
+          else if (r === 'node') e.classList.toggle('full', gfRun(n, now) >= DAY);
+        });
+        const cl = rootDoc.querySelector('[data-role="claimable"]');
+        if (cl) cl.textContent = gfFmt(myClaimable(now));
+      }
+      function renderAll() {
+        renderTabs(); renderSummary(); renderPhases(); renderMap(); renderTerritory(); tick();
+        if (modal && modal.type === 'node' && !activeMap().nodes.some(n => n.id === modal.id)) closeModal();
+      }
+      const renderer = () => {
+        if (!rootDoc.defaultView || rootDoc.defaultView.closed) { goldRenderers.delete(renderer); return; }
+        renderAll();
+      };
+      goldRenderers.add(renderer);
+      const iv = rootDoc.defaultView.setInterval(tick, 1000);
+      closeModal();
+      renderAll();
+    }
+
     // Initialize in main document
     setupTabs(document);
     setupElections(document);
     setupClans(document);
+    setupGold(document);
     setupCalculatorLogic(document);
 
     // Popout Handler: Document PiP (no URL bar, page-sized) with clean window fallback
@@ -2569,6 +3158,7 @@
           setupTabs(pipWindow.document);
           setupElections(pipWindow.document);
           setupClans(pipWindow.document);
+          setupGold(pipWindow.document);
           setupCalculatorLogic(pipWindow.document);
           return;
         } catch (err) {
