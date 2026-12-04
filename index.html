@@ -622,6 +622,11 @@
     .clan-hold .hold-rate { color: var(--gold); }
     @media (max-width: 640px) { .gf-terr-row { grid-template-columns: 1.4fr 1fr 1fr; } .gf-terr-row .rt { display: none; } }
 
+    .fs-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 12px; border-radius: 12px; background: var(--panel, #1c1712); border: 1px solid #3a3023; }
+    .fs-status { flex: 1; min-width: 200px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .fs-status.linked { color: #6ee7a4; }
+    .fs-status.needperm { color: #fbbf24; }
+    .fs-bar button { padding: 6px 12px; font-size: 0.8rem; }
     /* Reward icon (the item the election unlocks) */
     .elect-reward { text-align: center; min-width: 92px; }
     .elect-reward img {
@@ -778,6 +783,13 @@
       <button type="button" class="popout-btn" id="popoutBtn" title="Open clean floating window without address bar">
         ↗ Popout Window
       </button>
+    </div>
+
+    <div class="fs-bar">
+      <span class="fs-status" id="fsStatus"></span>
+      <button type="button" class="primary" id="fsMain">💾 Save to drive</button>
+      <button type="button" id="fsOpen">📂 Open file</button>
+      <button type="button" id="fsUnlink" style="display:none">Unlink</button>
     </div>
 
     <div class="tab-bar">
@@ -3144,12 +3156,223 @@
       renderAll();
     }
 
+    // ---------- Save to drive (File System Access API) ----------
+    const FS_SUPPORTED = typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+    const FS_NAME = 'dino-storm-data.json';
+    const FS_TYPES = [{ description: 'Dino Storm data', accept: { 'application/json': ['.json'] } }];
+    const fsOrigSet = Storage.prototype.setItem;
+    const fsOrigRemove = Storage.prototype.removeItem;
+    let fsHandle = null, fsState = FS_SUPPORTED ? 'off' : 'unsupported', fsMsg = '', fsTimer = null;
+    const fsDocs = new Set();
+
+    function fsData() {
+      const o = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf('dinoStorm') === 0) o[k] = localStorage.getItem(k);
+        }
+      } catch (e) {}
+      return o;
+    }
+    function fsSnapshot() {
+      return JSON.stringify({ app: 'dino-storm', version: 1, saved: new Date().toISOString(), data: fsData() }, null, 1);
+    }
+    function fsParse(text) {
+      const obj = JSON.parse(text);
+      if (!obj || obj.app !== 'dino-storm' || !obj.data || typeof obj.data !== 'object') throw new Error('This is not a Dino Storm data file.');
+      return obj.data;
+    }
+    function fsDiffers(data) {
+      return Object.keys(data).some(k => k.indexOf('dinoStorm') === 0 && localStorage.getItem(k) !== data[k]);
+    }
+    function fsApply(data) {
+      Object.keys(data).forEach(k => { if (k.indexOf('dinoStorm') === 0) fsOrigSet.call(localStorage, k, String(data[k])); });
+    }
+    function fsQueue() {
+      if (!fsHandle || fsState !== 'linked') return;
+      if (fsTimer) clearTimeout(fsTimer);
+      fsTimer = setTimeout(fsWrite, 600);
+    }
+    Storage.prototype.setItem = function (k, v) {
+      fsOrigSet.call(this, k, v);
+      if (this === localStorage && String(k).indexOf('dinoStorm') === 0) fsQueue();
+    };
+    Storage.prototype.removeItem = function (k) {
+      fsOrigRemove.call(this, k);
+      if (this === localStorage && String(k).indexOf('dinoStorm') === 0) fsQueue();
+    };
+
+    function fsIdb() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('dinoStormFS', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('h');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function fsStore(mode, fn) {
+      const db = await fsIdb();
+      return new Promise((res, rej) => {
+        const t = db.transaction('h', mode);
+        const rq = fn(t.objectStore('h'));
+        t.oncomplete = () => res(rq && rq.result);
+        t.onerror = () => rej(t.error);
+      });
+    }
+    const fsPut = (h) => fsStore('readwrite', s => s.put(h, 'handle'));
+    const fsGet = () => fsStore('readonly', s => s.get('handle'));
+    const fsDel = () => fsStore('readwrite', s => s.delete('handle'));
+
+    function fsRefresh() {
+      fsDocs.forEach(d => {
+        if (!d.defaultView || d.defaultView.closed) { fsDocs.delete(d); return; }
+        const g = (id) => d.getElementById(id);
+        const name = fsHandle ? fsHandle.name : FS_NAME;
+        const st = g('fsStatus'), main = g('fsMain'), open = g('fsOpen'), unl = g('fsUnlink');
+        if (!st) return;
+        st.className = 'fs-status ' + fsState;
+        if (fsState === 'linked') {
+          st.textContent = '✅ Auto-saving to ' + name + (fsMsg ? ' · ' + fsMsg : '');
+          main.textContent = '💾 Save now'; open.textContent = '📂 Open file'; unl.style.display = '';
+        } else if (fsState === 'needperm') {
+          st.textContent = '🔒 ' + name + ' needs permission again' + (fsMsg ? ' · ' + fsMsg : '');
+          main.textContent = '🔓 Reconnect'; open.textContent = '📂 Open file'; unl.style.display = '';
+        } else if (fsState === 'unsupported') {
+          st.textContent = 'ℹ️ This browser cannot link a file. Use Export / Import (Chrome or Edge can auto-save to a file).' + (fsMsg ? ' · ' + fsMsg : '');
+          main.textContent = '⬇ Export file'; open.textContent = '⬆ Import file'; unl.style.display = 'none';
+        } else {
+          st.textContent = '🌐 Data is stored in this browser only' + (fsMsg ? ' · ' + fsMsg : '');
+          main.textContent = '💾 Save to drive'; open.textContent = '📂 Open file'; unl.style.display = 'none';
+        }
+        const own = d === document;
+        [main, open, unl].forEach(b => { b.disabled = !own; });
+        if (!own) st.textContent += ' (manage in the main window)';
+      });
+    }
+    function fsSay(msg, err) { fsMsg = msg; fsRefresh(); if (err) console.warn(msg); }
+
+    async function fsWrite() {
+      if (!fsHandle) return;
+      try {
+        const w = await fsHandle.createWritable();
+        await w.write(fsSnapshot());
+        await w.close();
+        fsState = 'linked';
+        fsSay('saved ' + new Date().toLocaleTimeString());
+      } catch (e) {
+        fsState = 'needperm';
+        fsSay('could not write', true);
+      }
+    }
+    async function fsLoadFromHandle(h) {
+      const file = await h.getFile();
+      const text = await file.text();
+      if (!text.trim()) return false;
+      const data = fsParse(text);
+      if (fsDiffers(data)) { fsApply(data); location.reload(); return true; }
+      return false;
+    }
+    async function fsMainAction() {
+      try {
+        if (fsState === 'unsupported') {
+          const blob = new Blob([fsSnapshot()], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = FS_NAME;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          fsSay('exported ' + FS_NAME);
+          return;
+        }
+        if (fsState === 'linked') { await fsWrite(); return; }
+        if (fsState === 'needperm') {
+          const p = await fsHandle.requestPermission({ mode: 'readwrite' });
+          if (p !== 'granted') { fsSay('permission not given', true); return; }
+          fsState = 'linked';
+          if (await fsLoadFromHandle(fsHandle)) return;
+          await fsWrite();
+          return;
+        }
+        const h = await window.showSaveFilePicker({ suggestedName: FS_NAME, types: FS_TYPES });
+        fsHandle = h; fsState = 'linked';
+        await fsPut(h);
+        await fsWrite();
+      } catch (e) {
+        if (e && e.name !== 'AbortError') fsSay(String(e.message || e), true);
+      }
+    }
+    async function fsOpenAction() {
+      try {
+        if (fsState === 'unsupported') {
+          const inp = document.createElement('input');
+          inp.type = 'file'; inp.accept = '.json,application/json';
+          inp.addEventListener('change', async () => {
+            try {
+              const f = inp.files && inp.files[0]; if (!f) return;
+              fsApply(fsParse(await f.text()));
+              location.reload();
+            } catch (e) { fsSay(String(e.message || e), true); }
+          });
+          inp.click();
+          return;
+        }
+        const [h] = await window.showOpenFilePicker({ types: FS_TYPES });
+        const p = await h.requestPermission({ mode: 'readwrite' });
+        if (p !== 'granted') { fsSay('permission not given', true); return; }
+        const text = await (await h.getFile()).text();
+        const data = fsParse(text);
+        fsHandle = h; fsState = 'linked';
+        await fsPut(h);
+        if (fsDiffers(data)) { fsApply(data); location.reload(); return; }
+        fsSay('linked');
+      } catch (e) {
+        if (e && e.name !== 'AbortError') fsSay(String(e.message || e), true);
+      }
+    }
+    async function fsUnlinkAction() {
+      try { await fsDel(); } catch (e) {}
+      fsHandle = null; fsState = 'off';
+      fsSay('unlinked');
+    }
+    function setupFileSystem(rootDoc) {
+      const g = (id) => rootDoc.getElementById(id);
+      if (!g('fsMain')) return;
+      fsDocs.add(rootDoc);
+      if (rootDoc === document) {
+        g('fsMain').addEventListener('click', fsMainAction);
+        g('fsOpen').addEventListener('click', fsOpenAction);
+        g('fsUnlink').addEventListener('click', fsUnlinkAction);
+      }
+      fsRefresh();
+    }
+    async function fsInit() {
+      if (!FS_SUPPORTED) return;
+      try {
+        const h = await fsGet();
+        if (!h) return;
+        fsHandle = h;
+        const p = await h.queryPermission({ mode: 'readwrite' });
+        if (p === 'granted') {
+          fsState = 'linked';
+          fsRefresh();
+          if (!(await fsLoadFromHandle(h))) await fsWrite();
+        } else {
+          fsState = 'needperm';
+          fsRefresh();
+        }
+      } catch (e) {
+        fsSay('could not reopen the saved file', true);
+      }
+    }
+
     // Initialize in main document
     setupTabs(document);
     setupElections(document);
     setupClans(document);
     setupGold(document);
     setupCalculatorLogic(document);
+    setupFileSystem(document);
+    fsInit();
 
     // Popout Handler: Document PiP (no URL bar, page-sized) with clean window fallback
     document.getElementById('popoutBtn').addEventListener('click', async () => {
@@ -3182,6 +3405,7 @@
           setupClans(pipWindow.document);
           setupGold(pipWindow.document);
           setupCalculatorLogic(pipWindow.document);
+          setupFileSystem(pipWindow.document);
           return;
         } catch (err) {
           // Fall through to window.open if PiP is blocked
