@@ -805,6 +805,40 @@
     .pg-ap-txt { color: #cfc6dc; font-size: 0.9rem; line-height: 1.5; margin-top: 10px; }
     @media (max-width: 760px) { .pg-ap-grid { grid-template-columns: 1fr; } .pg-tile.wide { grid-column: span 1; } }
 
+    /* Goal forecast */
+    .pg-eta-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .pg-eta-goal { font-size: 1.05rem; font-weight: 800; margin-top: 6px; }
+    .pg-conf { padding: 5px 12px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; border: 1px solid; }
+    .pg-conf.high { color: #86efac; border-color: rgba(134,239,172,0.5); background: rgba(61,139,94,0.18); }
+    .pg-conf.mid { color: #fcd34d; border-color: rgba(252,211,77,0.5); background: rgba(245,185,66,0.14); }
+    .pg-conf.low { color: #fca5a5; border-color: rgba(252,165,165,0.5); background: rgba(239,68,68,0.14); }
+    .pg-eta-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 14px; align-items: center; }
+    .pg-eta-main { display: flex; align-items: center; gap: 18px; }
+    .pg-eta-big { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; background: linear-gradient(120deg, #ffe08a, #f5b942 50%, #ff9bb8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .pg-eta-date { font-weight: 800; margin-top: 6px; }
+    .pg-eta-range { color: #a69cb8; font-size: 0.8rem; margin-top: 2px; }
+    .pg-eta-nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .pg-eta-nums div { padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+    .pg-eta-nums span { display: block; font-size: 0.64rem; letter-spacing: 1.6px; text-transform: uppercase; color: #8f86a0; font-weight: 700; }
+    .pg-eta-nums b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .pg-run { position: relative; height: 62px; margin: 18px 6px 4px; }
+    .pg-run .trk { position: absolute; left: 0; right: 0; top: 22px; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .pg-run .fl { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2dd4bf, #f5b942, #f472b6); }
+    .pg-run .mk { position: absolute; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .pg-run .mk i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #17121d; background: #fff; box-shadow: 0 0 10px currentColor; }
+    .pg-run .mk em { font-style: normal; font-size: 0.68rem; font-weight: 800; white-space: nowrap; color: #cfc6dc; }
+    .pg-run .mk.now { transform: none; align-items: flex-start; } .pg-run .mk.now i { background: #2dd4bf; color: #2dd4bf; }
+    .pg-run .mk.eta i { background: #f5b942; color: #f5b942; }
+    .pg-run .mk.dl { top: -2px; flex-direction: column-reverse; } .pg-run .mk.dl i { background: #ef4444; color: #ef4444; margin-top: 4px; }
+    .pg-run .mk.dl { top: 0; }
+    .pg-assess { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .pg-assess li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; align-items: start; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); font-size: 0.86rem; line-height: 1.45; color: #cfc6dc; }
+    .pg-assess li i { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: #8fb4ff; box-shadow: 0 0 8px #8fb4ff; }
+    .pg-assess li.g i { background: #6ee7a4; box-shadow: 0 0 8px #6ee7a4; } .pg-assess li.g { border-color: rgba(110,231,164,0.35); }
+    .pg-assess li.w i { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; } .pg-assess li.w { border-color: rgba(251,191,36,0.35); }
+    .pg-assess b { color: #fff; }
+    @media (max-width: 760px) { .pg-eta-grid { grid-template-columns: 1fr; } }
+
     /* Reward icon (the item the election unlocks) */
     .elect-reward { text-align: center; min-width: 124px; --rc: #f5b942; }
     .elect-card.t-district .elect-reward { --rc: #d3d9e6; }
@@ -1436,6 +1470,7 @@
         </div>
         <div class="pg-card" id="pgApply"></div>
         <div class="pg-stats" id="pgStats"></div>
+        <div class="pg-card pg-eta" id="pgEta"></div>
         <div class="pg-card">
           <div class="pg-cal-head">
             <h2 style="margin:0"><span>📅 Calendar</span></h2>
@@ -1477,6 +1512,28 @@
       { id: 'g4', name: 'Street Director (5) / Supreme Guns', target: 75000 }
     ];
 
+    // Split a merged Board / Constable goal and keep goals in rank order (Town, District, Street; low to high). Returns true if anything changed.
+    function normalizeGoals(saved) {
+      const before = JSON.stringify(saved);
+      const bi = saved.findIndex(g => /board.*constable|constable.*board/i.test(String(g.name)));
+      if (bi !== -1) {
+        const t = Number(saved[bi].target) || 300000;
+        const uid = (base) => { let id = base, n = 1; while (saved.some((g, i) => g.id === id && i !== bi)) id = base + '_' + (n++); return id; };
+        saved.splice(bi, 1,
+          { id: uid('g5'), name: 'District: Board Member (1)', target: t },
+          { id: uid('g5c'), name: 'District: Constable (2)', target: t });
+      }
+      const tierOrder = { town: 0, district: 1, street: 2 };
+      const rankOf = (g) => {
+        const nm = String(g.name || '');
+        for (let i = 0; i < GOAL_NAME_RULES.length; i++) if (GOAL_NAME_RULES[i].re.test(nm)) { const v = GOAL_NAME_RULES[i].vis; return tierOrder[v.tier] * 10 + v.stripes; }
+        return 999;
+      };
+      const idx = new Map(saved.map((g, i) => [g, i]));
+      saved.sort((a, b) => (rankOf(a) - rankOf(b)) || (idx.get(a) - idx.get(b)));
+      return JSON.stringify(saved) !== before;
+    }
+
     function loadGoals() {
       try {
         const saved = JSON.parse(localStorage.getItem('dinoStormGoals'));
@@ -1507,24 +1564,7 @@
             localStorage.setItem('dinoStormGoalsOrderV2', '1');
             localStorage.setItem('dinoStormGoals', JSON.stringify(saved));
           }
-          if (!localStorage.getItem('dinoStormGoalsOrderV3')) {
-            // split any merged Board / Constable goal, then keep every goal in rank order
-            const bi = saved.findIndex(g => /board.*constable|constable.*board/i.test(String(g.name)));
-            if (bi !== -1) {
-              const t = Number(saved[bi].target) || 300000;
-              const taken = id => saved.some(g => g.id === id);
-              saved.splice(bi, 1,
-                { id: taken('g5') && saved[bi].id !== 'g5' ? 'g5b' + Date.now() : 'g5', name: 'District: Board Member (1)', target: t },
-                { id: taken('g5c') ? 'g5c' + Date.now() : 'g5c', name: 'District: Constable (2)', target: t });
-            }
-            const ord = DEFAULT_GOALS.map(g => g.id);
-            const known = saved.filter(g => ord.indexOf(g.id) !== -1).sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
-            const custom = saved.filter(g => ord.indexOf(g.id) === -1);
-            saved.length = 0;
-            known.concat(custom).forEach(g => saved.push(g));
-            localStorage.setItem('dinoStormGoalsOrderV3', '1');
-            localStorage.setItem('dinoStormGoals', JSON.stringify(saved));
-          }
+          if (normalizeGoals(saved)) { try { localStorage.setItem('dinoStormGoals', JSON.stringify(saved)); } catch (e) {} }
           return saved;
         }
       } catch (e) {}
@@ -1594,11 +1634,12 @@
     // Rank keys + icon for a goal: by its id first, then by its name
     function goalInfo(goal) {
       if (!goal) return { keys: [], vis: null };
-      if (GOAL_RANK_KEYS[goal.id]) return { keys: GOAL_RANK_KEYS[goal.id], vis: GOAL_VISUALS[goal.id] || null };
+      // The name decides which rank a goal is (ids can drift when goals were edited or restored from an old file)
       const name = String(goal.name || '');
       for (let i = 0; i < GOAL_NAME_RULES.length; i++) {
         if (GOAL_NAME_RULES[i].re.test(name)) return { keys: GOAL_NAME_RULES[i].keys, vis: GOAL_NAME_RULES[i].vis };
       }
+      if (GOAL_RANK_KEYS[goal.id]) return { keys: GOAL_RANK_KEYS[goal.id], vis: GOAL_VISUALS[goal.id] || null };
       return { keys: [], vis: null };
     }
 
@@ -4111,6 +4152,46 @@
       });
       return ev;
     }
+    function pgMineInfo() {
+      const me = clanData.clans.find(c => c.status === 'mine');
+      if (!me) return null;
+      const hold = clanHoldings(me.id), now = Date.now();
+      let waiting = 0;
+      gfData.maps.forEach(m => m.nodes.forEach(n => { if (n.owner === me.id) waiting += gfFame(n, now); }));
+      return { name: me.name, rate: hold.rate, perDay: hold.rate * (DAY / GF_TICK), waiting: waiting, nodes: hold.mines + hold.portals };
+    }
+    // Goal forecast: pace comes from the farm timer sessions (Fame per hour x hours per day) plus any other Fame that reached storage
+    function pgForecast() {
+      const gi = pgGoalInfo(); if (!gi) return null;
+      const now = Date.now(), todayK = pgKey(now), d0 = pgFromKey(todayK);
+      const keys = Object.keys(progData.days).sort();
+      const startK = pgKey(Math.min(progData.start || now, keys.length ? pgFromKey(keys[0]).getTime() : now));
+      const full = [];
+      for (let i = 7; i >= 1; i--) { const k = pgKey(pgAdd(d0, -i)); if (k >= startK) full.push(k); }
+      const dayUnits = Math.max(1, full.length + (now - d0.getTime()) / DAY);
+      const winKeys = full.concat([todayK]);
+      const sess = progData.sessions.filter(s => winKeys.indexOf(pgKey(s.end)) >= 0);
+      const farmFame = sess.reduce((a, s) => a + s.fame, 0), farmMs = sess.reduce((a, s) => a + s.ms, 0);
+      const gainSum = winKeys.reduce((a, k) => a + pgDayRO(k).gain, 0);
+      const banked = gainSum / dayUnits, farm = farmFame / dayUnits;
+      const perHour = farmMs > 0 ? farmFame / (farmMs / HOUR) : 0, hoursPerDay = farmMs / HOUR / dayUnits;
+      const expected = Math.max(farm, banked), other = Math.max(0, banked - farm);
+      const dayVal = k => Math.max(progData.sessions.filter(s => pgKey(s.end) === k).reduce((a, s) => a + s.fame, 0), pgDayRO(k).gain);
+      let cons = 0, opt = 0;
+      if (full.length >= 3) {
+        const v = full.map(dayVal).sort((a, b) => a - b), n = Math.max(1, Math.floor(v.length / 2));
+        cons = v.slice(0, n).reduce((a, b) => a + b, 0) / n; opt = v.slice(-n).reduce((a, b) => a + b, 0) / n;
+      }
+      const left = gi.left, days = r => (r > 0 ? left / r : Infinity);
+      const g = gi.g, vis = goalInfo(g).vis, el = vis ? elections[vis.tier] : null;
+      let deadline = null, tierName = '';
+      if (el) { tierName = DEFAULT_ELECTIONS[vis.tier].name; const ac = el.endsAt - el.totalMs / 2; if (ac > now) deadline = ac; }
+      const mines = pgMineInfo();
+      const conf = (full.length >= 5 && sess.length >= 3) ? 'high' : (full.length >= 3 || sess.length >= 2) ? 'mid' : 'low';
+      return { gi: gi, left: left, mode: sess.length ? 'farm' : 'banked', perHour: perHour, hoursPerDay: hoursPerDay, farm: farm, banked: banked, other: other, expected: expected,
+        etaDays: days(expected), etaCons: days(cons), etaOpt: days(opt), hasRange: full.length >= 3, sessions: sess.length, fullDays: full.length,
+        deadline: deadline, tier: tierName, mines: mines, conf: conf, now: now };
+    }
     function pgGoalInfo() {
       const g = goals.find(x => x.id === selectedGoalId);
       if (!g) return null;
@@ -4254,10 +4335,11 @@
         const target = progData.target || Math.round(avg7) || 0;
         const tp = target > 0 ? todayR.gain / target * 100 : 0;
         let eta = '–', etaSub = 'Pick a goal and gain some Fame';
+        const fc = pgForecast();
         if (gi) {
           if (gi.left <= 0) { eta = 'Done'; etaSub = 'Goal reached 🎉'; }
-          else if (avg7 > 0) { const d = Math.ceil(gi.left / avg7); eta = d + (d === 1 ? ' day' : ' days'); etaSub = 'at ' + pgCompact(avg7) + ' per active day'; }
-          else { eta = '–'; etaSub = gi.left.toLocaleString() + ' Fame to go'; }
+          else if (fc && isFinite(fc.etaDays)) { const d = Math.max(1, Math.ceil(fc.etaDays)); eta = d + (d === 1 ? ' day' : ' days'); etaSub = 'by ' + new Date(fc.now + fc.etaDays * DAY).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + pgCompact(fc.expected) + '/day'; }
+          else { eta = '–'; etaSub = gi.left.toLocaleString() + ' Fame to go · log a farm session'; }
         }
         const spark = []; for (let i = 13; i >= 0; i--) spark.push({ value: pgDayRO(pgKey(pgAdd(todayD(), -i))).gain });
         const card = (cls, color, k, v, s, extra) => '<div class="pg-stat ' + cls + '" style="--sc2:' + color + '"><div class="k"><span>' + k + '</span></div><div class="v">' + v + '</div><div class="s">' + s + '</div>' + (extra || '') + '</div>';
@@ -4268,6 +4350,54 @@
           card('', '#fb923c', '🔥 Streak', st + (st === 1 ? ' day' : ' days'), 'best ' + best + ' · farm or gain Fame daily', '<div class="ringbox">' + pgRing(Math.min(100, st / 7 * 100), '#fb923c', 62, String(st), '') + '</div>') +
           card('', '#f472b6', '🎯 Today', '+' + todayR.gain.toLocaleString(), target ? Math.round(tp) + '% of ' + pgCompact(target) + ' daily target' : 'set a daily target in Edit', '<div class="ringbox">' + pgRing(tp, '#f472b6', 62, Math.round(Math.min(tp, 999)) + '%', '') + '</div>') +
           card('', '#c084fc', '🏆 Goal ETA', eta, etaSub, gi ? '<div class="ringbox">' + pgRing(gi.pct, '#c084fc', 62, Math.round(gi.pct) + '%', '') + '</div>' : '');
+        renderEta();
+      }
+
+      // ----- goal forecast card -----
+      function renderEta() {
+        const box = el('pgEta'); if (!box) return;
+        const f = pgForecast(), c = (n) => pgCompact(Math.round(n)), dt = (ms) => new Date(ms).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+        if (!f) { box.innerHTML = '<div class="pg-kick" style="display:block"><span>Goal forecast</span></div><div class="pg-hint" style="text-align:left;margin-top:10px">Pick a goal in the Fame Calculator tab and I will forecast when you reach it from your farm sessions.</div>'; return; }
+        const gi = f.gi, A = [];
+        const fin = isFinite(f.etaDays), etaMs = fin ? f.now + f.etaDays * DAY : 0;
+        if (gi.left <= 0) A.push(['g', 'Goal reached. You can apply now with the Apply card above.']);
+        else {
+          if (f.mode === 'farm') A.push(['i', 'Farm pace: <b>' + c(f.perHour) + '/hr</b> × <b>' + f.hoursPerDay.toFixed(1) + ' h/day</b> = ' + c(f.farm) + ' Fame per day.']);
+          else A.push(['w', 'No farm sessions logged in the last 7 days, so this uses the Fame that reached storage (' + c(f.banked) + '/day). Start the timer for a sharper forecast.']);
+          if (f.farm > 0 && f.banked < f.farm * 0.7) A.push(['w', 'Only <b>' + Math.round(f.banked / f.farm * 100) + '%</b> of the Fame you logged while farming reached storage. Sell or deposit your loot, or fix the loot you logged, otherwise the goal moves further away.']);
+          else if (f.farm > 0 && f.banked > f.farm * 1.3) A.push(['i', c(f.banked - f.farm) + ' Fame per day reaches storage from outside the timer (market, mines, deposits). It is included.']);
+          if (f.deadline) {
+            const dl = (f.deadline - f.now) / DAY, need = gi.left / dl;
+            if (fin && etaMs <= f.deadline) A.push(['g', 'On track: you reach the goal <b>' + pgDurShort(f.deadline - etaMs) + '</b> before ' + f.tier + ' applications close (' + dt(f.deadline) + ').']);
+            else {
+              const extra = need - f.expected, eh = f.perHour > 0 ? extra / f.perHour : 0;
+              A.push(['w', 'You will miss the ' + f.tier + ' apply window (' + dt(f.deadline) + '). You need <b>' + c(need) + '/day</b>' + (f.expected > 0 ? ', that is ' + c(Math.max(0, extra)) + ' more per day' + (eh > 0 ? ' (about <b>+' + eh.toFixed(1) + ' h</b> farming each day)' : '') : '') + '.']);
+            }
+          } else if (f.tier) A.push(['i', f.tier + ' applications are closed right now, so the next window decides the real deadline.']);
+          if (f.mines && f.mines.perDay > 0) {
+            const w = Math.max(0, gi.left - f.mines.waiting), e2 = (f.expected + f.mines.perDay) > 0 ? w / (f.expected + f.mines.perDay) : Infinity;
+            A.push(['i', f.mines.name + ' mines and portals make about <b>' + c(f.mines.perDay) + '/day</b>, with <b>' + Math.floor(f.mines.waiting).toLocaleString() + '</b> waiting to collect. Collecting them' + (isFinite(e2) ? ' brings the ETA to about <b>' + Math.max(0, Math.ceil(e2)) + ' days</b>.' : ' would help.')]);
+          }
+        }
+        if (f.fullDays < 3) A.push(['w', 'Only ' + (f.fullDays + 1) + ' day(s) of data so far, so treat the ETA as rough. It gets sharp after about 5 days.']);
+        else if (f.mode === 'farm' && f.sessions < 3) A.push(['w', 'Only ' + f.sessions + ' farm session(s) logged. A few more makes the Fame per hour reliable.']);
+        const big = gi.left <= 0 ? 'Done' : fin ? Math.max(1, Math.ceil(f.etaDays)) + (Math.ceil(f.etaDays) <= 1 ? ' day' : ' days') : '–';
+        const range = (gi.left > 0 && f.hasRange && isFinite(f.etaCons) && isFinite(f.etaOpt)) ? 'Range ' + Math.max(1, Math.ceil(f.etaOpt)) + ' to ' + Math.ceil(f.etaCons) + ' days' : '';
+        // runway: now -> projected finish, with the apply deadline marked
+        let runway = '';
+        if (gi.left > 0 && fin) {
+          const spanMs = Math.max(f.etaDays * DAY, f.deadline ? f.deadline - f.now : 0, DAY) * 1.12, pos = (ms) => Math.min(100, Math.max(0, (ms - f.now) / spanMs * 100)).toFixed(1);
+          runway = '<div class="pg-run"><div class="trk"><div class="fl" style="width:' + pos(etaMs) + '%"></div></div>' +
+            '<span class="mk now" style="left:0%"><i></i><em>Now</em></span>' +
+            '<span class="mk eta" style="left:' + pos(etaMs) + '%"><i></i><em>Goal · ' + dt(etaMs) + '</em></span>' +
+            (f.deadline ? '<span class="mk dl" style="left:' + pos(f.deadline) + '%"><i></i><em>Apply closes · ' + dt(f.deadline) + '</em></span>' : '') + '</div>';
+        }
+        box.innerHTML = '<div class="pg-eta-head"><div><div class="pg-kick" style="display:block"><span>Goal forecast</span></div><div class="pg-eta-goal">' + gi.g.name.replace(/</g, '&lt;') + '</div></div>' +
+          '<span class="pg-conf ' + f.conf + '">' + ({ high: 'High confidence', mid: 'Medium confidence', low: 'Low confidence' }[f.conf]) + '</span></div>' +
+          '<div class="pg-eta-grid"><div class="pg-eta-main">' + pgRing(gi.pct, '#c084fc', 96, Math.round(gi.pct) + '%', 'DONE') +
+          '<div><div class="pg-eta-big">' + big + '</div><div class="pg-eta-date">' + (fin && gi.left > 0 ? 'around ' + dt(etaMs) : gi.left <= 0 ? 'Goal reached' : 'no pace yet') + '</div><div class="pg-eta-range">' + range + '</div></div></div>' +
+          '<div class="pg-eta-nums"><div><span>Still needed</span><b>' + Math.max(0, gi.left).toLocaleString() + '</b></div><div><span>Stored now</span><b>' + storedFame.toLocaleString() + '</b></div><div><span>Expected pace</span><b>' + c(f.expected) + '/day</b></div><div><span>Fame per hour</span><b>' + (f.perHour ? c(f.perHour) : '–') + '</b></div></div></div>' +
+          runway + '<ul class="pg-assess">' + A.map(x => '<li class="' + x[0] + '"><i></i><span>' + x[1] + '</span></li>').join('') + '</ul>';
       }
 
       // ----- calendar -----
@@ -4569,12 +4699,12 @@
         const nowT = Date.now(), panel = el('tabProg'), seen = panel && panel.offsetParent !== null;
         (progData.applies || []).forEach(a => { if (a.status === 'pending' && a.endsAt <= nowT && !a.notified) { a.notified = true; pgPersist(); try { nfNotify(DEFAULT_ELECTIONS[a.k].name + ' election ended', 'Open Progress and tell me if you got the rank.'); } catch (x) {} } });
         if (seen && !modal) { const a = (progData.applies || []).find(x => x.status === 'pending' && x.endsAt <= nowT && !apAsked.has(x.id)); if (a) { apAsked.add(a.id); renderApply(); openAsk(a.id); } }
-        if (nowT - apRend > 15000) { apRend = nowT; const ae = rootDoc.activeElement; if (!(ae && ae.closest && ae.closest('#pgApply'))) renderApply(); }
+        if (nowT - apRend > 15000) { apRend = nowT; const ae = rootDoc.activeElement; if (!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest('#pgApply'))) renderApply(); }
       };
       const renderer = () => {
         if (!rootDoc.defaultView || rootDoc.defaultView.closed) { pgRenderers.delete(renderer); return; }
         const ae = rootDoc.activeElement;
-        if (ae && ae.closest && (ae.id === 'pgNote' || ae.closest('#pgTimer') || ae.closest('#pgApply'))) { renderHero(); renderStats(); renderCharts(); return; }
+        if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && (ae.id === 'pgNote' || ae.closest('#pgTimer') || ae.closest('#pgApply'))) { renderHero(); renderStats(); renderCharts(); return; }
         renderAll();
       };
       pgRenderers.add(renderer);
