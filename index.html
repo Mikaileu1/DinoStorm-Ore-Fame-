@@ -1267,6 +1267,24 @@
     .clan-hero-art>span,.clan-cover>.clan-letter{position:relative;z-index:1;color:#fff4d0!important;text-shadow:0 0 20px rgba(0,0,0,.9),0 0 10px rgba(245,185,66,.7),0 2px 6px rgba(0,0,0,.8)!important}
     .clan-hero-art{width:300px!important}
     .clan-hero.empty .clan-hero-art{background-image:none!important}
+    .act-head{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+    .act-game{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 16px;min-width:200px}
+    .act-title{font-weight:800;margin-bottom:4px}
+    .act-read{font-size:1.25rem;font-weight:700;letter-spacing:.02em}
+    .act-leg{font-size:.78rem;color:var(--muted,#9aa3b2);margin-top:6px;line-height:1.5}
+    .act-src{font-size:.7rem;color:#c084fc;margin-top:6px}
+    .act-stats{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+    .act-st{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
+    .act-st span{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#9aa3b2)}
+    .act-st b{font-size:1rem}.act-st i{font-style:normal}.act-st small{display:block;font-size:.7rem;color:var(--muted,#9aa3b2)}
+    .act-types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+    .act-chip{padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+    .act-chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);outline:2px solid var(--c)}
+    .act-form{display:flex;gap:8px;flex-wrap:wrap}.act-form input{flex:1;min-width:140px}.act-form .bad{border-color:#f87171}
+    .act-set{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:.78rem;color:var(--muted,#9aa3b2)}.act-set input{width:90px;text-align:center}
+    .act-bars{display:flex;align-items:flex-end;gap:3px;height:46px;margin:8px 0}.act-bars i{flex:1;background:linear-gradient(#ff5a4a,#b91c1c);border-radius:3px 3px 0 0;opacity:.85}
+    .act-rv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.8rem;margin:6px 0}.act-rv span{color:var(--muted,#9aa3b2)}.act-rv em{font-style:normal;background:rgba(255,255,255,.07);border-radius:999px;padding:2px 10px}
+    .act-row{display:flex;gap:10px;align-items:center;margin:5px 0;font-size:.85rem}.act-row .ic{font-size:1.2rem}.act-row small{display:block;color:var(--muted,#9aa3b2)}.act-row .act-note-t{color:#e8d9b0;font-size:.8rem}.act-row>b{margin-left:auto}
   </style>
 </head>
 <body>
@@ -1575,6 +1593,7 @@
           <div class="pg-card" id="pgTimer"></div>
         </div>
         <div class="pg-card" id="pgApply"></div>
+        <div class="pg-card" id="pgAct"></div>
         <div class="pg-stats" id="pgStats"></div>
         <div class="pg-card pg-eta" id="pgEta"></div>
         <div class="pg-card">
@@ -3110,7 +3129,12 @@
         prog = { gain: gain, spent: spent, ms: ms, days: keys.length, l14: l14, streak: streak, sessions: sess.length, sessFame: sf, perHour: sm > 0 ? sf / (sm / HOUR) : 0,
           best: keys.reduce((m, k) => Math.max(m, pr.days[k].gain || 0), 0), applies: applies, appliedTotal: applies.reduce((a, x) => a + x.amount, 0), rankDates: pr.rankDates || {} };
       }
-      return { v: 1, saved: obj.saved || '', imported: Date.now(), stored: stored, goals: goals, sel: sel, owned: owned, elections: elections, prog: prog };
+      let act = null;
+      if (pr && pr.act && pr.act.tot) {
+        act = { tot: { a: Math.max(0, Math.floor(Number(pr.act.tot.a) || 0)), d: Math.max(0, Math.floor(Number(pr.act.tot.d) || 0)), k: Math.max(0, Math.floor(Number(pr.act.tot.k) || 0)) },
+          log: (Array.isArray(pr.act.log) ? pr.act.log : []).filter(e => e && ACT_TYPES.some(x => x.id === e.t) && e.pts > 0).slice(-300).map(e => ({ id: String(e.id || clanUid('a_')), t: e.t, pts: Math.floor(e.pts), note: String(e.note || (e.rival ? 'vs ' + e.rival : '')).slice(0, 120), at: Number(e.at) || Date.now() })) };
+      }
+      return { v: 1, saved: obj.saved || '', imported: Date.now(), stored: stored, goals: goals, sel: sel, owned: owned, elections: elections, prog: prog, act: act };
     }
 
 
@@ -3633,6 +3657,7 @@
             '<div class="prof-sub">Dino Dollar donation</div><div class="prof-row"><input type="text" class="qty-in" id="pfDon" data-ssz="1" inputmode="decimal" autocomplete="off" placeholder="Amount they donated"><button type="button" class="primary" id="pfDonAdd">Add</button></div>' +
             '<label class="pg-chk" style="margin-top:6px"><input type="checkbox" id="pfDonFund" checked> Add it to the clan fund too</label>'
           ) : '') +
+          '<div class="prof-sub">⚔️ Activity (attack / defense / kill points)</div><div id="pfAct" class="pf-act"></div>' +
           '<div class="prof-sub">Their saved drive</div>' +
           '<div class="prof-hint">Ask them for their saved drive file (the Save to drive file). Import it here to see their progress, goals, ranks and election spending. Import again later to update. Your own drive keeps it too.</div>' +
           '<div class="prof-row"><input type="file" id="pfFile" accept=".json,application/json" hidden><button type="button" class="primary" id="pfImport">📥 ' + (p.drive ? 'Update from their drive' : 'Import their drive') + '</button>' + (p.drive ? '<button type="button" class="danger" id="pfDriveDel">Remove</button>' : '') + '</div>' +
@@ -3642,6 +3667,8 @@
         card.querySelectorAll('[data-act="close"]').forEach(b => b.addEventListener('click', closeModal));
         card.querySelector('#pfBack').addEventListener('click', () => openModal({ type: 'roster', id: clan.id }));
         const say = (msg, warn) => { modal.notice = msg; modal.warn = !!warn; renderModal(true); };
+        modal.actUi = modal.actUi || { type: 'atkGate' };
+        actMount(card.querySelector('#pfAct'), () => ensureAct(p), () => saveClanData(), modal.actUi, { title: '⚔️ ' + name });
         card.querySelectorAll('#pfRanks [data-rk]').forEach(b => b.addEventListener('click', () => {
           const r = b.getAttribute('data-rk');
           if (r === 'leader') { clan.leader = name; p.rank = 'member'; } else { if (clanLc(clan.leader || '') === clanLc(name)) clan.leader = ''; p.rank = r; }
@@ -3675,7 +3702,17 @@
         card.querySelector('#pfImport').addEventListener('click', () => fileIn.click());
         fileIn.addEventListener('change', async () => {
           const f = fileIn.files && fileIn.files[0]; if (!f) return;
-          try { p.drive = clanDriveSnap(await f.text()); saveClanData(); say('Imported ' + name + '\'s drive.'); }
+          try {
+            const snap = clanDriveSnap(await f.text()), ac = snap.act; delete snap.act; p.drive = snap;
+            if (ac) {
+              const cur = ensureAct(p), ids = new Set(cur.log.map(x => x.id));
+              ['a', 'd', 'k'].forEach(c => { cur.tot[c] = Math.max(cur.tot[c], ac.tot[c]); });
+              ac.log.forEach(e => { if (!ids.has(e.id)) cur.log.push(e); });
+              cur.log.sort((x, y) => x.at - y.at); if (cur.log.length > 600) cur.log.splice(0, cur.log.length - 600);
+              cur.src = 'drive'; cur.srcAt = Date.now();
+            }
+            saveClanData(); say('Imported ' + name + '\'s drive' + (ac ? ' including their activity points.' : '.'));
+          }
           catch (e) { say(String(e.message || e), true); }
         });
         const dd = card.querySelector('#pfDriveDel');
@@ -3716,6 +3753,7 @@
           '<div class="panel-card hub-card"><div class="hub-h"><span>👥 Members</span><small>' + clanEsc(clan.leader ? '👑 ' + clan.leader : 'no leader set') + '</small></div>' +
           '<div class="hub-ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="8"/><circle cx="40" cy="40" r="34" fill="none" stroke="url(#hubG)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 40 40)"/><defs><linearGradient id="hubG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs></svg><div><b>' + total + '/' + cap + '</b><small>' + Math.max(0, cap - total) + ' spots free</small></div></div>' +
           '<div class="hub-ranks">' + CLAN_MRANKS.slice().reverse().map(r => '<span class="rk-pill rk-' + r.id + '">' + r.icon + ' ' + counts[r.id] + ' ' + r.label + (counts[r.id] === 1 ? '' : 's') + '</span>').join('') + '</div>' +
+          (function () { const L = Object.keys(clan.mp || {}).map(k => { const a = clan.mp[k].act; return a ? { name: (clan.members.find(m => clanLc(m) === k) || k), a: a.tot.a, d: a.tot.d, k: a.tot.k } : null; }).filter(x => x && (x.a + x.d + x.k) > 0).sort((x, y) => (y.a + y.d + y.k) - (x.a + x.d + x.k)).slice(0, 4); return L.length ? '<div class="hub-sub2">⚔️ Top activity (atk / def / kills)</div>' + L.map(x => '<div class="hub-recent"><div><span>' + clanEsc(x.name) + '</span><b><i style="color:#ff5a4a;font-style:normal">' + x.a.toLocaleString() + '</i> / <i style="color:#6ee06e;font-style:normal">' + x.d.toLocaleString() + '</i> / ' + x.k.toLocaleString() + '</b></div></div>').join('') : ''; })() +
           '<button type="button" class="primary" style="margin-top:12px;width:100%" data-hub="roster">📖 Open roster and profiles</button></div>' +
           '</div>';
       }
@@ -4688,6 +4726,88 @@
       const u = [DAY, HOUR, MIN, 1000].slice(4 - p.length);
       return p.reduce((a, v, i) => a + v * u[i], 0);
     }
+    // ---------- Activity tracker (attack / defense / site conflict kill points) ----------
+    const ACT_CATS = { a: { name: 'Attack points', color: '#ff5a4a' }, d: { name: 'Defense points', color: '#6ee06e' }, k: { name: 'Site conflict kill points', color: '#f1f1f1' } };
+    const ACT_TYPES = [
+      { id: 'atkGate', cat: 'a', icon: '⚔️', label: 'Attacked a gate' },
+      { id: 'atkMine', cat: 'a', icon: '⛏️', label: 'Attacked a mine' },
+      { id: 'capGate', cat: 'a', icon: '🚪', label: 'Captured a gate' },
+      { id: 'capMine', cat: 'a', icon: '⛏️', label: 'Captured a mine' },
+      { id: 'defGate', cat: 'd', icon: '🛡️', label: 'Defended a gate' },
+      { id: 'defMine', cat: 'd', icon: '🏰', label: 'Defended a mine' },
+      { id: 'kills', cat: 'k', icon: '💀', label: 'Fought rival enemies (kills)' }
+    ];
+    function ensureAct(o) {
+      if (!o.act || typeof o.act !== 'object') o.act = {};
+      const a = o.act; if (!a.tot) a.tot = {};
+      ['a', 'd', 'k'].forEach(c => { a.tot[c] = Math.max(0, Math.floor(Number(a.tot[c]) || 0)); });
+      if (!Array.isArray(a.log)) a.log = [];
+      return a;
+    }
+    function actStats(a) {
+      const now = Date.now(), dk = (ms) => pgKey(ms), today = dk(now), wk = now - 7 * DAY;
+      const s = { day: { a: 0, d: 0, k: 0 }, week: { a: 0, d: 0, k: 0 }, cnt: {}, rivals: {}, days: {} };
+      a.log.forEach(e => {
+        const t = ACT_TYPES.find(x => x.id === e.t); if (!t) return;
+        s.cnt[e.t] = (s.cnt[e.t] || 0) + 1;
+        if (dk(e.at) === today) s.day[t.cat] += e.pts;
+        if (e.at >= wk) s.week[t.cat] += e.pts;
+        s.days[dk(e.at)] = (s.days[dk(e.at)] || 0) + e.pts;
+      });
+      s.top = Object.keys(s.rivals).map(k => s.rivals[k]).sort((x, y) => y.pts - x.pts).slice(0, 4);
+      s.l14 = []; for (let i = 13; i >= 0; i--) { const k = dk(now - i * DAY); s.l14.push({ k: k, v: s.days[k] || 0 }); }
+      return s;
+    }
+    function actMount(box, getAct, save, ui, opts) {
+      opts = opts || {};
+      const esc = clanEsc, f = (n) => Math.floor(n).toLocaleString();
+      function render(force) {
+        const ae = box.ownerDocument.activeElement;
+        if (!force && ae && box.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+        const a = getAct(), s = actStats(a), cur = ACT_TYPES.find(x => x.id === ui.type) || ACT_TYPES[0];
+        const mx = Math.max.apply(null, s.l14.map(x => x.v).concat([1]));
+        box.innerHTML =
+          '<div class="act-head"><div class="act-game"><div class="act-title">' + (opts.title || '⚔️ Activity tracker') + '</div>' +
+          '<div class="act-read">[ <b style="color:#ff5a4a">' + f(a.tot.a) + '</b> / <b style="color:#6ee06e">' + f(a.tot.d) + '</b> / <b style="color:#f1f1f1">' + f(a.tot.k) + '</b> ]</div>' +
+          '<div class="act-leg"><span style="color:#ff5a4a">●</span> Attack points<br><span style="color:#6ee06e">●</span> Defense points<br><span style="color:#f1f1f1">●</span> Site conflict kill points</div>' +
+          (a.src === 'drive' ? '<div class="act-src">Updated from their drive ' + new Date(a.srcAt || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</div>' : '') + '</div>' +
+          '<div class="act-stats"><div class="act-st"><span>Today</span><b><i style="color:#ff5a4a">' + f(s.day.a) + '</i> / <i style="color:#6ee06e">' + f(s.day.d) + '</i> / <i>' + f(s.day.k) + '</i></b></div>' +
+          '<div class="act-st"><span>Last 7 days</span><b><i style="color:#ff5a4a">' + f(s.week.a) + '</i> / <i style="color:#6ee06e">' + f(s.week.d) + '</i> / <i>' + f(s.week.k) + '</i></b></div>' +
+          '<div class="act-st"><span>Captures</span><b>' + ((s.cnt.capGate || 0) + (s.cnt.capMine || 0)) + '</b><small>' + (s.cnt.capGate || 0) + ' gates · ' + (s.cnt.capMine || 0) + ' mines</small></div>' +
+          '<div class="act-st"><span>Attacks / Defends</span><b>' + ((s.cnt.atkGate || 0) + (s.cnt.atkMine || 0)) + ' / ' + ((s.cnt.defGate || 0) + (s.cnt.defMine || 0)) + '</b><small>' + (s.cnt.kills || 0) + ' kill fights</small></div></div></div>' +
+          '<div class="act-types">' + ACT_TYPES.map(t => '<button type="button" class="act-chip' + (t.id === cur.id ? ' on' : '') + '" style="--c:' + ACT_CATS[t.cat].color + '" data-at="' + t.id + '">' + t.icon + ' ' + t.label + '</button>').join('') + '</div>' +
+          '<div class="act-form"><input type="text" class="qty-in act-pts" data-ssz="1" inputmode="decimal" autocomplete="off" placeholder="' + ACT_CATS[cur.cat].name + ' (e.g. 120 or 100+20)"><input type="text" class="act-note" maxlength="120" autocomplete="off" placeholder="Note (optional): who, where, what happened"><button type="button" class="primary" data-addact="1">＋ Add</button></div>' +
+          '<div class="act-set"><span>Set totals to what the game shows:</span>' + ['a', 'd', 'k'].map(c => '<input type="text" class="qty-in act-tot" data-ssz="1" data-c="' + c + '" inputmode="decimal" value="' + a.tot[c] + '" style="border-color:' + ACT_CATS[c].color + '66" title="' + ACT_CATS[c].name + ' — press Enter">').join('') + '</div>' +
+          '<div class="act-bars" title="Points per day, last 14 days">' + s.l14.map(x => '<i title="' + x.k + ': ' + f(x.v) + ' pts" style="height:' + Math.max(4, x.v / mx * 100).toFixed(0) + '%"></i>').join('') + '</div>' +
+          (a.log.length ? '<div class="act-log">' + a.log.slice().reverse().slice(0, 12).map(e => { const t = ACT_TYPES.find(x => x.id === e.t) || ACT_TYPES[0]; return '<div class="act-row"><span class="ic">' + t.icon + '</span><span><b>' + t.label + '</b>' + '<small class="act-when">🕒 ' + new Date(e.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</small>' + ((e.note || e.rival) ? '<small class="act-note-t">📝 ' + esc(e.note || ('vs ' + e.rival)) + '</small>' : '') + '</span><b style="color:' + ACT_CATS[t.cat].color + '">+' + f(e.pts) + '</b><button type="button" class="icon-btn danger" data-undoact="' + e.id + '" title="Undo">✕</button></div>'; }).join('') + '</div>' : '<div class="prof-none" style="margin-top:8px">No events logged yet. Pick what happened, type the points and press Add.</div>');
+        if (ui.focus) { ui.focus = false; const p = box.querySelector('.act-pts'); if (p) p.focus(); }
+      }
+      function add() {
+        const a = getAct(), t = ACT_TYPES.find(x => x.id === ui.type) || ACT_TYPES[0], inp = box.querySelector('.act-pts');
+        const pts = Math.max(0, Math.floor(dsQty(inp))); if (pts <= 0) { inp.classList.add('bad'); return; }
+        a.log.push({ id: clanUid('a_'), t: t.id, pts: pts, note: box.querySelector('.act-note').value.trim().slice(0, 120), at: Date.now() });
+        if (a.log.length > 600) a.log.splice(0, a.log.length - 600);
+        a.tot[t.cat] += pts; ui.focus = true; save(); render(true);
+      }
+      if (!box._actBound) {
+        box._actBound = true;
+        box.addEventListener('click', (e) => {
+          const c = e.target.closest('[data-at]'); if (c) { ui.type = c.getAttribute('data-at'); ui.focus = true; render(true); return; }
+          if (e.target.closest('[data-addact]')) { add(); return; }
+          const u = e.target.closest('[data-undoact]');
+          if (u) { const a = getAct(), ev = a.log.find(x => x.id === u.getAttribute('data-undoact')); if (!ev) return; const t = ACT_TYPES.find(x => x.id === ev.t); if (t) a.tot[t.cat] = Math.max(0, a.tot[t.cat] - ev.pts); a.log = a.log.filter(x => x !== ev); save(); render(true); }
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          if (e.target.classList.contains('act-pts') || e.target.classList.contains('act-note')) { add(); }
+          else if (e.target.classList.contains('act-tot')) { const a = getAct(); a.tot[e.target.dataset.c] = Math.max(0, Math.floor(dsQty(e.target))); save(); render(true); }
+        });
+        box.addEventListener('focusout', (e) => { if (e.target.classList && e.target.classList.contains('act-tot')) { const a = getAct(), v = Math.max(0, Math.floor(dsQty(e.target))); if (v !== a.tot[e.target.dataset.c]) { a.tot[e.target.dataset.c] = v; save(); } } });
+      }
+      render(true);
+      return render;
+    }
+
     function pgCompact(n) {
       n = Math.round(n); const a = Math.abs(n);
       if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
@@ -5307,7 +5427,9 @@
         else if (a === 'recap-dl') { const cv = el('pgCanvas'); const l = rootDoc.createElement('a'); l.download = 'dinostorm-recap.png'; l.href = cv.toDataURL('image/png'); rootDoc.body.appendChild(l); l.click(); l.remove(); }
       }
       function renderAllExceptTop() { renderCal(); renderCharts(); renderDay(); }
-      function renderAll() { renderHero(); renderTimer(); renderApply(); renderStats(); renderAllExceptTop(); }
+      const actUi = { type: 'atkGate' };
+      const actR = actMount(el('pgAct'), () => ensureAct(progData), () => saveProg(), actUi);
+      function renderAll() { renderHero(); renderTimer(); renderApply(); actR(); renderStats(); renderAllExceptTop(); }
 
       el('tabProg').addEventListener('click', (e) => { const b = e.target.closest ? e.target.closest('[data-act]') : null; if (b && el('tabProg').contains(b)) onAction(b); });
       el('tabProg').addEventListener('input', (e) => {
